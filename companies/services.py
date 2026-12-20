@@ -74,16 +74,21 @@ def review_registration(actor, company_id, decision, remarks=""):
     return review
 
 
-def require_submission_access(actor, company_id):
+def require_submission_access(actor, company_id, *, lock=False):
 
     require_role(actor, Role.COMPANY)
 
-    company = Company.objects.filter(
+    companies = Company.objects.filter(
         pk=company_id,
         status=Company.Status.APPROVED,
         representatives__user=actor,
         representatives__revoked_at__isnull=True,
-    ).first()
+    )
+
+    if lock:
+        companies = companies.select_for_update()
+
+    company = companies.first()
 
     if company is None:
         raise PermissionDenied
