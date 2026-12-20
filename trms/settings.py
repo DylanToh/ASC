@@ -38,12 +38,23 @@ ALLOWED_HOSTS = [
 # Application definition
 
 INSTALLED_APPS = [
-    'django.contrib.admin',
-    'django.contrib.auth',
-    'django.contrib.contenttypes',
-    'django.contrib.sessions',
-    'django.contrib.messages',
-    'django.contrib.staticfiles',
+    # Django built-in applications
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+
+    # TRMS applications
+    "accounts.apps.AccountsConfig",
+    "companies.apps.CompaniesConfig",
+    "tenders.apps.TendersConfig",
+    "documents.apps.DocumentsConfig",
+    "evaluations.apps.EvaluationsConfig",
+    "approvals.apps.ApprovalsConfig",
+    "audit.apps.AuditConfig",
+    "notifications.apps.NotificationsConfig",
 ]
 
 MIDDLEWARE = [
