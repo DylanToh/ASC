@@ -75,6 +75,14 @@ GRANT UPDATE (
 ON accounts_user
 TO trms_app;
 
+-- Staff MFA verification
+GRANT SELECT
+ON accounts_staffdevice
+TO trms_app;
+
+GRANT UPDATE (last_step)
+ON accounts_staffdevice
+TO trms_app;
 
 -- Role change authorization
 GRANT UPDATE (

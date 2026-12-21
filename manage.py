@@ -12,7 +12,11 @@ def main():
         # Use a separate database account for migrations
     if (
         len(sys.argv) > 1
-        and sys.argv[1] in {"migrate", "setup_roles"}
+        and sys.argv[1] in {
+            "migrate",
+            "setup_roles",
+            "setup_demo_officer"
+        }
     ):
         os.environ["DB_USER"] = "trms_migrator"
         os.environ["DB_PASSWORD"] = getpass(

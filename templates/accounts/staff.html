@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Staff portal{% endblock %}
+
+{% block content %}
+
+<section class="panel">
+
+    {% if roles %}
+
+        <h1>Staff workspace</h1>
+
+        <p>{{ user.email }}</p>
+
+        <article>
+
+            <h2 class="h5">
+                Access verified
+            </h2>
+
+            <p>
+                {{ roles|join:", " }}
+            </p>
+
+            <p>
+                Password and authenticator verified.
+            </p>
+
+        </article>
+
+    {% else %}
+
+        <h1>Staff sign in</h1>
+
+        <p>
+            Use your internal account and
+            authenticator app.
+        </p>
+
+        {% if limited %}
+
+            <p class="alert alert-warning" role="alert">
+                Too many attempts.
+                Wait one minute and reload.
+            </p>
+
+        {% else %}
+
+            {% if failed %}
+
+                <p class="alert alert-danger" role="alert">
+                    Sign-in failed. Check your credentials
+                    and current code.
+                </p>
+
+            {% endif %}
+
+            <form method="post">
+
+                {% csrf_token %}
+
+                <label for="email">
+                    Work email
+                </label>
+
+                <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    class="form-control"
+                    autocomplete="username"
+                    required
+                >
+
+                <label for="password">
+                    Password
+                </label>
+
+                <input
+                    id="password"
+                    name="password"
+                    type="password"
+                    class="form-control"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <label for="code">
+                    Authenticator code
+                </label>
+
+                <input
+                    id="code"
+                    name="code"
+                    type="text"
+                    class="form-control"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    placeholder="Enter six-digit code"
+                    pattern="[0-9]{6}"
+                    maxlength="6"
+                    required
+                >
+
+                <button class="primary" type="submit">
+                    Verify and sign in &rarr;
+                </button>
+
+            </form>
+
+        {% endif %}
+
+        <p class="register-link">
+
+            <a href="{% url 'login' %}">
+                Company sign in
+            </a>
+
+        </p>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

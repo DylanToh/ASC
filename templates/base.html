@@ -51,7 +51,15 @@
 
         {% else %}
 
+        {% if request.resolver_match.url_name == "staff" %}
+
+            <span>Internal staff portal</span>
+
+        {% else %}
+
             <span>Company portal</span>
+
+        {% endif %}
 
         {% endif %}
 

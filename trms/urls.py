@@ -10,10 +10,13 @@ from documents.views import (
 
 from companies.views import register
 
+from accounts.staff import staff
+
 urlpatterns = [
 
+    path("staff/", staff, name="staff"),
+
     path("register/", register, name="register"),
-    
     # Authentication
     path(
         "",

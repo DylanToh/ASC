@@ -6,7 +6,7 @@ from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Q
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.cache import never_cache
 
@@ -14,6 +14,9 @@ from audit.services import record
 from companies.models import Company
 
 from .roles import Role
+
+from .models import StaffDevice
+from .staff import staff_roles
 
 
 def company_only(user):
@@ -29,15 +32,38 @@ def company_only(user):
     )
 
 
-def company_session(get_response):
+def portal_session(get_response):
 
     def middleware(request):
 
-        if (
-            SESSION_KEY in request.session
-            and not company_only(request.user)
-        ):
-            logout(request)
+        if SESSION_KEY in request.session:
+
+            user = request.user
+
+            roles = request.session.get(
+                "staff_roles"
+            )
+
+            # Validate company representative session
+            if roles is None:
+
+                valid = company_only(user)
+
+            # Validate internal staff session
+            else:
+
+                valid = (
+                    bool(roles)
+                    and roles == staff_roles(user)
+                    and StaffDevice.objects.filter(
+                        user=user
+                    ).exists()
+                )
+
+            # Terminate invalid sessions
+            if not valid:
+
+                logout(request)
 
         return get_response(request)
 
@@ -106,6 +132,9 @@ class CompanyLogin(LoginView):
 @never_cache
 @login_required
 def account(request):
+    
+    if request.session.get("staff_roles"):
+        return redirect("staff")
 
     companies = Company.objects.filter(
 

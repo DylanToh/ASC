@@ -155,3 +155,18 @@ class RoleChangeRequest(models.Model):
                 name="valid_role_review_state",
             ),
         ]
+
+
+class StaffDevice(models.Model):
+
+    user = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        primary_key=True
+    )
+
+    encrypted_secret = models.BinaryField()
+
+    last_step = models.BigIntegerField(
+        default=-1
+    )

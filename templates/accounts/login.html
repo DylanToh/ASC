@@ -58,7 +58,7 @@
         <p>
             Use your company representative account.
         </p>
-        
+
         {% for message in messages %}
 
             <p role="status" class="alert alert-success">
@@ -144,6 +144,12 @@
             <p>
                 Use the email registered with your company.
                 Internal staff access is separate.
+            </p>
+
+            <p>
+                <a href="{% url 'staff' %}">
+                    Internal staff sign in &rarr;
+                </a>
             </p>
 
         </details>
