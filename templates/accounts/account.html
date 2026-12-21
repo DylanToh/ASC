@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}My account{% endblock %}
+
+{% block content %}
+
+<section class="panel">
+
+    <h1>My account</h1>
+
+    <p>{{ user.email }}</p>
+
+    <hr>
+
+    <h2 class="h5">
+        Company registrations
+    </h2>
+
+    {% for company in companies %}
+
+        <p>
+            {{ company.name }}
+            ·
+            {{ company.get_status_display }}
+        </p>
+
+    {% empty %}
+
+        <p>
+            No company registrations are linked
+            to this account.
+        </p>
+
+    {% endfor %}
+
+</section>
+
+{% endblock %}

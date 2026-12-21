@@ -1,0 +1,315 @@
+/* =========================================
+   TRMS - Design system
+   ========================================= */
+
+:root {
+    --navy: #102b46;
+    --navy-dark: #0b2138;
+    --teal: #087f78;
+    --teal-dark: #05645f;
+    --background: #f2f6fa;
+    --text: #172b40;
+    --muted: #596b7d;
+    --border: #d8e1ea;
+    --white: #ffffff;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: var(--background);
+    color: var(--text);
+}
+
+
+/* =========================================
+   Navigation
+   ========================================= */
+
+.top {
+    min-height: 76px;
+    padding: 16px 7%;
+    background: var(--navy-dark);
+    color: #d8e6f2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    color: white;
+    text-decoration: none;
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.brand span {
+    color: #4ed4bd;
+    font-size: 25px;
+}
+
+.brand:hover {
+    color: white;
+}
+
+
+/* =========================================
+   Main layout
+   ========================================= */
+
+main {
+    min-height: calc(100vh - 76px);
+    display: grid;
+    place-items: center;
+    padding: 48px 24px;
+}
+
+.split {
+    width: 100%;
+    max-width: 1080px;
+    min-height: 570px;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    background: white;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 20px 65px rgba(17, 43, 70, 0.12);
+}
+
+
+/* =========================================
+   Branding panel
+   ========================================= */
+
+.intro {
+    position: relative;
+    overflow: hidden;
+    padding: 72px 54px 200px;
+    background:
+        radial-gradient(
+            circle at 100% 100%,
+            #135c68,
+            transparent 65%
+        ),
+        linear-gradient(
+            145deg,
+            #102b46,
+            #0c3550
+        );
+    color: white;
+}
+
+.intro .eyebrow {
+    color: #75e0cf;
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 3px;
+    margin-bottom: 24px;
+}
+
+.intro h1 {
+    font-size: clamp(34px, 3.4vw, 48px);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -1.5px;
+    margin-bottom: 24px;
+}
+
+.intro p {
+    max-width: 350px;
+    color: #c2d8e7;
+    font-size: 16px;
+    line-height: 1.8;
+}
+
+.intro svg {
+    position: absolute;
+    width: 100%;
+    bottom: 10px;
+    left: 0;
+    color: #6dd7cd;
+    opacity: 0.5;
+    stroke-width: 1.5;
+}
+
+
+/* =========================================
+   Authentication panel
+   ========================================= */
+
+.panel {
+    width: 100%;
+    max-width: 560px;
+    padding: 64px 56px;
+    background: white;
+    align-self: center;
+    overflow-wrap: anywhere;
+}
+
+main > .panel {
+    border-radius: 20px;
+    box-shadow: 0 12px 40px rgba(17, 43, 70, 0.09);
+}
+
+.panel h1,
+.panel h2 {
+    font-weight: 700;
+    color: var(--navy);
+    letter-spacing: -0.7px;
+}
+
+.panel h2 {
+    font-size: 32px;
+    margin-bottom: 10px;
+}
+
+.panel > p {
+    color: var(--muted);
+    font-size: 15px;
+    margin-bottom: 32px;
+}
+
+.panel label {
+    display: block;
+    margin-bottom: 9px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.panel .form-control {
+    width: 100%;
+    height: 50px;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    margin-bottom: 23px;
+    font-size: 15px;
+    transition: 0.2s;
+}
+
+.panel .form-control:focus {
+    border-color: var(--teal);
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(8, 127, 120, 0.12);
+}
+
+.primary {
+    width: 100%;
+    min-height: 50px;
+    padding: 12px 20px;
+    margin-top: 6px;
+    background: var(--teal);
+    color: white;
+    border: none;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.primary:hover {
+    background: var(--teal-dark);
+}
+
+.primary:focus-visible {
+    outline: 3px solid #38b8aa;
+    outline-offset: 4px;
+}
+
+details {
+    margin-top: 26px;
+    font-size: 14px;
+    color: var(--teal-dark);
+}
+
+summary {
+    cursor: pointer;
+    font-weight: 500;
+}
+
+details p {
+    margin-top: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.alert {
+    font-size: 14px;
+    border-radius: 9px;
+}
+
+
+/* =========================================
+   Responsive layout
+   ========================================= */
+
+@media (max-width: 850px) {
+
+    .split {
+        grid-template-columns: 1fr;
+        max-width: 540px;
+    }
+
+    .intro {
+        padding: 36px;
+    }
+
+    .intro h1 {
+        font-size: 30px;
+        margin-bottom: 14px;
+    }
+
+    .intro p {
+        font-size: 14px;
+        margin-bottom: 0;
+    }
+
+    .intro svg {
+        display: none;
+    }
+
+    .panel {
+        padding: 38px 36px;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    main {
+        padding: 20px 14px;
+    }
+
+    .top {
+        padding: 15px 20px;
+        min-height: 65px;
+    }
+
+    .brand {
+        font-size: 21px;
+    }
+
+    .intro {
+        padding: 28px 24px;
+    }
+
+    .panel {
+        padding: 32px 24px;
+    }
+
+    .panel h2 {
+        font-size: 27px;
+    }
+
+}
