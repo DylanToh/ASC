@@ -144,8 +144,16 @@ def save_draft(
 
 
 def documents_cleared(draft):
-    # Block submission until document inspection is connected.
-    return False
+
+    from documents.access import (
+        registration_ready,
+        submission_ready
+    )
+
+    return (
+        registration_ready(draft.company)
+        and submission_ready(draft)
+    )
 
 
 @transaction.atomic

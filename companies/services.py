@@ -6,8 +6,10 @@ from .models import Company, RegistrationReview
 
 
 def registration_documents_cleared(company):
-    # Keep approvals blocked until document inspection is connected.
-    return False
+
+    from documents.access import registration_ready
+
+    return registration_ready(company)
 
 
 @transaction.atomic
@@ -63,6 +65,20 @@ def review_registration(actor, company_id, decision, remarks=""):
 
     review.full_clean()
     review.save()
+
+
+    # Establish initial company representative membership
+    if decision == Company.Status.APPROVED:
+
+        if not company.representatives.filter(
+            user_id=company.registered_by_id
+        ).exists():
+
+            company.representatives.create(
+                user_id=company.registered_by_id
+            )
+    
+
 
     # Update registration status
     company.status = decision

@@ -146,3 +146,25 @@ STATIC_URL = 'static/'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Private document storage configuration
+
+TRMS_STORAGE_ROOT = Path(
+    os.environ["LOCALAPPDATA"]
+) / "TRMS" / "storage"
+
+QUARANTINE_DIR = TRMS_STORAGE_ROOT / "quarantine"
+
+PRIVATE_DIR = TRMS_STORAGE_ROOT / "private"
+
+FILE_UPLOAD_TEMP_DIR = str(
+    TRMS_STORAGE_ROOT / "temp"
+)
+
+
+# ClamAV malware scanning configuration
+CLAMSCAN_EXE = Path(os.environ["ProgramFiles"]) / "ClamAV" / "clamscan.exe"
+
+CLAMAV_DB = TRMS_STORAGE_ROOT.parent / "clamav" / "database"
+
+CLAMAV_TIMEOUT = 90

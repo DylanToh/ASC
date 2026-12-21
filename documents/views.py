@@ -1,3 +1,81 @@
-from django.shortcuts import render
+from io import BytesIO
 
-# Create your views here.
+from django.http import FileResponse, Http404
+from django.shortcuts import get_object_or_404
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_GET
+
+from accounts.roles import Role, require_role
+from companies.models import Company
+
+from .access import verified_bytes
+from .models import Document
+
+
+def _can_download(actor, document):
+
+    # Company registration documents
+    if document.company_id:
+
+        company = document.company
+
+        if company.status == Company.Status.PENDING:
+            return company.registered_by_id == actor.pk
+
+    # Tender submission documents
+    else:
+
+        draft = document.submission
+
+        if draft.created_by_id != actor.pk:
+            return False
+
+        company = draft.company
+
+    # Verify active company membership
+    return (
+        company.status == Company.Status.APPROVED
+        and company.representatives.filter(
+            user=actor,
+            revoked_at__isnull=True
+        ).exists()
+    )
+
+
+@never_cache
+@require_GET
+def download_document(request, document_id):
+
+    require_role(request.user, Role.COMPANY)
+
+    document = get_object_or_404(
+        Document.objects.select_related(
+            "company",
+            "submission__company"
+        ),
+        pk=document_id,
+    )
+
+    # Prevent unauthorized document access
+    if not _can_download(request.user, document):
+        raise Http404
+
+    # Verify inspection status and file integrity
+    result = verified_bytes(document)
+
+    if result is None:
+        raise Http404
+
+    version, data = result
+
+    # Return the verified file as an attachment
+    response = FileResponse(
+        BytesIO(data),
+        as_attachment=True,
+        filename=version.original_name,
+        content_type="application/octet-stream",
+    )
+
+    response["X-Content-Type-Options"] = "nosniff"
+
+    return response
