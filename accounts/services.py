@@ -6,6 +6,8 @@ from django.utils import timezone
 from .models import RoleChangeRequest as Change, User
 from .roles import Role, require_role
 
+from audit.services import record
+
 
 def check_change(target, role, action):
     if role not in Role.values or action not in Change.Action.values:
@@ -48,6 +50,8 @@ def request_change(actor, target_id, role, action, reason):
 
     change.full_clean()
     change.save()
+
+    record(actor, "role.requested", change)
 
     return change
 
@@ -116,4 +120,11 @@ def review_change(actor, change_id, decision):
         ]
     )
 
+    record(
+        actor,
+        f"role.{decision}",
+        change,
+        change.target_id
+    )
+    
     return change

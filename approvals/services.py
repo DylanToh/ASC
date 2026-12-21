@@ -9,6 +9,8 @@ from tenders.models import TenderSubmission as Bid
 
 from .models import ApprovalStage, ApprovalDecision
 
+from audit.services import record
+
 
 Outcome = ApprovalDecision.Outcome
 
@@ -138,6 +140,14 @@ def assign_panel(actor, reference, member_ids):
             assigned_by=actor
         )
 
+    record(
+        actor,
+        "panel.assigned",
+        case,
+        member_ids[0]
+    )
+
+
     return case
 
 
@@ -259,6 +269,28 @@ def decide(
     decision.save()
 
     bid = stage.evaluation.submission
+
+    # Determine the next notification recipient
+    if (
+        outcome == Outcome.APPROVE
+        and stage.level < 3
+    ):
+
+        recipient = stage.evaluation.stages.get(
+            level=stage.level + 1
+        ).approver_id
+
+    else:
+        recipient = bid.created_by_id
+
+    # Record approval or rejection
+    record(
+        actor,
+        f"approval.{stage.level}.{outcome}",
+        decision,
+        recipient
+    )
+
 
     # Reject the submission immediately
     if outcome == Outcome.REJECT:

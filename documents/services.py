@@ -12,6 +12,8 @@ from .models import Document, DocumentVersion
 from .storage import quarantine_path
 from .validators import MAX_BYTES, validate_upload
 
+from audit.services import record
+
 
 
 def _get_document(actor, company_id, kind, reference, supporting_id):
@@ -142,6 +144,12 @@ def upload_document(
             with path.open("xb") as stream:
                 created_path = path
                 stream.write(data)
+
+            record(
+                actor,
+                "document.uploaded",
+                version
+            )
 
         return version
 

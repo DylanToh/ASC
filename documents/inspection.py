@@ -10,6 +10,8 @@ from .storage import private_path, quarantine_path
 from .validators import MAX_BYTES
 
 
+from audit.services import record
+
 Status = DocumentVersion.Status
 
 
@@ -94,6 +96,12 @@ def inspect_version(version_id, *, retry=False):
 
     version.save(
         update_fields=["status", "inspected_at"]
+    )
+
+    record(
+        None,
+        f"scan.{version.status}",
+        version
     )
 
     return version.status

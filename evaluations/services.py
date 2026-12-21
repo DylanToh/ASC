@@ -11,6 +11,8 @@ from tenders.models import Tender, TenderSubmission as Bid
 
 from .models import Evaluation
 
+from audit.services import record
+
 
 
 
@@ -146,6 +148,13 @@ def assign_evaluator(actor, reference, officer_id):
         update_fields=["status"]
     )
 
+    record(
+        actor,
+        "evaluation.assigned",
+        evaluation,
+        officer.pk
+    )
+
     return evaluation
 
 
@@ -256,6 +265,24 @@ def save_evaluation(
 
     evaluation.full_clean()
     evaluation.save()
+
+    if finalize:
+
+        record(
+            actor,
+            "evaluation.finalized",
+            evaluation,
+            evaluation.assigned_by_id
+        )
+
+    else:
+
+        record(
+            actor,
+            "evaluation.saved",
+            evaluation
+        )
+
 
     # Forward completed evaluation to approval workflow
     if finalize:

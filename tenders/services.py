@@ -7,6 +7,9 @@ from companies.services import require_submission_access
 from .models import Tender, TenderCategory, TenderSubmission
 
 
+from audit.services import record
+
+
 @transaction.atomic
 def create_tender(
     actor,
@@ -36,6 +39,8 @@ def create_tender(
 
     tender.full_clean()
     tender.save()
+
+    record(actor, "tender.created", tender)
 
     return tender
 
@@ -85,6 +90,8 @@ def change_tender_status(actor, tender_id, status):
 
     tender.status = status
     tender.save(update_fields=["status"])
+
+    record(actor, f"tender.{status}", tender)
 
     return tender
 
@@ -137,6 +144,8 @@ def save_draft(
 
     draft.full_clean()
     draft.save()
+
+    record(actor, "draft.saved", draft)
 
     return draft
 
@@ -206,6 +215,13 @@ def submit_draft(actor, company_id, reference):
 
         draft.save(
             update_fields=["status", "submitted_at"]
+        )
+
+        record(
+            actor,
+            "bid.submitted",
+            draft,
+            actor.pk
         )
 
     return {

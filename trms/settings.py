@@ -168,3 +168,40 @@ CLAMSCAN_EXE = Path(os.environ["ProgramFiles"]) / "ClamAV" / "clamscan.exe"
 CLAMAV_DB = TRMS_STORAGE_ROOT.parent / "clamav" / "database"
 
 CLAMAV_TIMEOUT = 90
+
+
+
+# Email notification configuration
+
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+
+EMAIL_HOST = os.getenv(
+    "TRMS_SMTP_HOST",
+    "127.0.0.1"
+)
+
+EMAIL_USE_TLS = EMAIL_HOST != "127.0.0.1"
+
+EMAIL_PORT = int(
+    os.getenv(
+        "TRMS_SMTP_PORT",
+        "587" if EMAIL_USE_TLS else "1025"
+    )
+)
+
+EMAIL_HOST_USER = os.getenv(
+    "TRMS_SMTP_USER",
+    ""
+)
+
+EMAIL_HOST_PASSWORD = os.getenv(
+    "TRMS_SMTP_PASSWORD",
+    ""
+)
+
+EMAIL_TIMEOUT = 10
+
+DEFAULT_FROM_EMAIL = os.getenv(
+    "TRMS_FROM_EMAIL",
+    "no-reply@trms.test"
+)

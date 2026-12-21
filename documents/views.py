@@ -18,6 +18,9 @@ from django.db import transaction
 from evaluations.services import assigned_evaluation
 
 
+from audit.services import record
+
+
 def _can_download(actor, document):
 
     # Company registration documents
@@ -66,10 +69,11 @@ def download_document(request, document_id):
     if not _can_download(request.user, document):
         raise Http404
 
-    return _attachment(document)
+    return _attachment(request.user, document)
 
 
-def _attachment(document, expected=None):
+@transaction.atomic
+def _attachment(actor, document, expected=None):
 
     result = verified_bytes(document)
 
@@ -93,6 +97,12 @@ def _attachment(document, expected=None):
     )
 
     response["X-Content-Type-Options"] = "nosniff"
+
+    record(
+        actor,
+        "download.authorized",
+        version
+    )
 
     return response
 
@@ -120,6 +130,7 @@ def evaluator_download(request, reference, document_id):
 
     # Verify the document against its assigned version
     return _attachment(
+        request.user,
         document,
         evaluation.document_versions[str(document.pk)]
     )

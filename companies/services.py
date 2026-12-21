@@ -4,6 +4,8 @@ from django.db import transaction
 from accounts.roles import Role, require_role
 from .models import Company, RegistrationReview
 
+from audit.services import record
+
 
 def registration_documents_cleared(company):
 
@@ -85,6 +87,13 @@ def review_registration(actor, company_id, decision, remarks=""):
 
     company.save(
         update_fields=["status", "updated_at"]
+    )
+
+    record(
+        actor,
+        f"registration.{decision}",
+        review,
+        company.registered_by_id
     )
 
     return review
