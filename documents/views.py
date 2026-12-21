@@ -12,6 +12,12 @@ from .access import verified_bytes
 from .models import Document
 
 
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import transaction
+
+from evaluations.services import assigned_evaluation
+
+
 def _can_download(actor, document):
 
     # Company registration documents
@@ -60,13 +66,23 @@ def download_document(request, document_id):
     if not _can_download(request.user, document):
         raise Http404
 
-    # Verify inspection status and file integrity
+    return _attachment(document)
+
+
+def _attachment(document, expected=None):
+
     result = verified_bytes(document)
 
     if result is None:
         raise Http404
 
     version, data = result
+
+    if (
+        expected is not None
+        and expected != [version.pk, version.sha256]
+    ):
+        raise Http404
 
     # Return the verified file as an attachment
     response = FileResponse(
@@ -79,3 +95,33 @@ def download_document(request, document_id):
     response["X-Content-Type-Options"] = "nosniff"
 
     return response
+
+
+
+@never_cache
+@require_GET
+@transaction.atomic
+def evaluator_download(request, reference, document_id):
+
+    try:
+        evaluation = assigned_evaluation(
+            request.user,
+            reference
+        )
+
+    except (PermissionDenied, ValidationError):
+        raise Http404
+
+    # Restrict downloads to assigned submission documents
+    document = get_object_or_404(
+        evaluation.submission.documents,
+        pk=document_id
+    )
+
+    # Verify the document against its assigned version
+    return _attachment(
+        document,
+        evaluation.document_versions[str(document.pk)]
+    )
+
+
