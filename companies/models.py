@@ -137,3 +137,55 @@ class RegistrationReview(models.Model):
                 name="valid_registration_decision",
             ),
         ]
+
+
+
+class AccessRequest(models.Model):
+
+    company = models.ForeignKey(
+        Company,
+        on_delete=models.PROTECT
+    )
+
+    applicant = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT
+    )
+
+    state = models.CharField(
+        max_length=12,
+        default="requested",
+        editable=False
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    class Meta:
+
+        constraints = [
+
+            # Prevent duplicate active requests
+            models.UniqueConstraint(
+                fields=["company", "applicant"],
+                condition=models.Q(
+                    state__in=["requested", "endorsed"]
+                ),
+                name="one_open_access_request",
+            ),
+
+            # Restrict permitted workflow states
+            models.CheckConstraint(
+                condition=models.Q(
+                    state__in=[
+                        "requested",
+                        "endorsed",
+                        "approved",
+                        "declined"
+                    ]
+                ),
+                name="valid_company_access_state",
+            ),
+
+        ]

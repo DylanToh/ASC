@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+
+{% block title %}Company dashboard{% endblock %}
+
+{% block content %}
+
+<section class="panel procurement company">
+
+    <a href="{% url 'account' %}">
+        &larr; My account
+    </a>
+
+    <h1>{{ company.name }}</h1>
+
+    <p>
+        SSM {{ company.ssm_number }}
+        &middot; Approved
+    </p>
+
+    {% for message in messages %}
+
+        <div role="status" class="alert alert-info">
+            {{ message }}
+        </div>
+
+    {% endfor %}
+
+    <!-- Dashboard statistics -->
+
+    <div class="metrics">
+
+        <div>
+            Active representatives
+
+            <strong>
+                {{ members|length }}
+            </strong>
+        </div>
+
+        <div>
+            Tender records
+
+            <strong>
+                {{ total }}
+            </strong>
+        </div>
+
+        <div>
+            Your access
+
+            <strong>
+                {% if owner %}
+                    Registrant
+                {% else %}
+                    Representative
+                {% endif %}
+            </strong>
+        </div>
+
+    </div>
+
+    <!-- Company profile -->
+
+    <h2>Company contact details</h2>
+
+    <p>
+        Changing this email leaves your
+        sign-in address unchanged.
+    </p>
+
+    <form method="post">
+
+        {% csrf_token %}
+
+        <input
+            type="hidden"
+            name="revision"
+            value="{{ revision }}"
+        >
+
+        <div class="fields">
+
+            {% for field in form %}
+
+                <div class="{% if field.name == 'address' %}wide{% endif %}">
+
+                    {{ field.label_tag }}
+
+                    {{ field }}
+
+                    {{ field.errors }}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <button
+            class="primary"
+            name="action"
+            value="save"
+        >
+            Save contact details
+        </button>
+
+    </form>
+
+    <!-- Active company representatives -->
+
+    <h2>Authorized representatives</h2>
+
+    {% for member in members %}
+
+        <div class="entry">
+
+            <div>
+
+                {{ member.user.email }}
+
+                <small>
+                    Active since
+                    {{ member.granted_at|date:"d M Y" }}
+                </small>
+
+            </div>
+
+            {% if member.user_id == company.registered_by_id %}
+
+                <strong>Registrant</strong>
+
+            {% elif owner %}
+
+                <form method="post">
+
+                    {% csrf_token %}
+
+                    <input
+                        type="hidden"
+                        name="id"
+                        value="{{ member.pk }}"
+                    >
+
+                    <button
+                        class="btn btn-outline-danger"
+                        name="action"
+                        value="revoke"
+                    >
+                        Revoke access
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+        </div>
+
+    {% endfor %}
+
+    <!-- Representative access management -->
+
+    {% if owner %}
+
+        <h2>Access requests</h2>
+
+        {% for item in requests %}
+
+            <div class="entry">
+
+                <div>
+
+                    {{ item.applicant.email }}
+
+                    <small>
+                        {{ item.state|capfirst }}
+                    </small>
+
+                </div>
+
+                <form method="post">
+
+                    {% csrf_token %}
+
+                    <input
+                        type="hidden"
+                        name="id"
+                        value="{{ item.pk }}"
+                    >
+
+                    {% if item.state == "requested" %}
+
+                        <button
+                            class="btn btn-success"
+                            name="action"
+                            value="endorse"
+                        >
+                            Endorse
+                        </button>
+
+                    {% endif %}
+
+                    <button
+                        class="btn btn-outline-danger"
+                        name="action"
+                        value="decline"
+                    >
+                        Decline
+                    </button>
+
+                </form>
+
+            </div>
+
+        {% empty %}
+
+            <p>No open requests.</p>
+
+        {% endfor %}
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

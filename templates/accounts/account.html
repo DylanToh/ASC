@@ -32,6 +32,15 @@
             </p>
 
                 {% if company.status == "approved" %}
+                <p>
+
+                <a href="{% url 'workspace' company.pk %}">
+
+                    Open company dashboard &rarr;
+
+                </a>
+
+                </p>
 
                 <div class="alert alert-success">
 
@@ -110,6 +119,47 @@
         </p>
 
     {% endfor %}
+
+        <hr>
+
+<h2 class="h5">
+    Join another company
+</h2>
+
+{% for message in messages %}
+
+    <div class="alert alert-info" role="status">
+
+        {{ message }}
+
+    </div>
+
+{% endfor %}
+
+<form method="post" action="{% url 'apply' %}">
+
+    {% csrf_token %}
+
+    <label for="ssm">
+        Company SSM registration number
+    </label>
+
+    <input
+        class="form-control"
+        id="ssm"
+        name="ssm"
+        maxlength="32"
+        required
+    >
+
+    <button class="primary">
+
+        Request representative access
+
+    </button>
+
+</form>
+
 
 </section>
 

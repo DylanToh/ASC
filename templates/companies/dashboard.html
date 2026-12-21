@@ -62,7 +62,25 @@
     </div>
 
     <!-- Pending registration queue -->
+    <div class="entry">
 
+    <div>
+
+        <strong>
+            Representative management
+        </strong>
+
+        <small>
+            Review endorsed company access requests.
+        </small>
+
+    </div>
+
+    <a href="{% url 'access_reviews' %}">
+        View requests &rarr;
+    </a>
+
+    </div>
     <h2>Pending applications</h2>
 
     {% for item in page %}

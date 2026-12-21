@@ -107,6 +107,16 @@ ON companies_company
 TO trms_app;
 
 
+-- Representative access requests
+GRANT SELECT, INSERT
+ON companies_accessrequest
+TO trms_app;
+
+GRANT UPDATE (state)
+ON companies_accessrequest
+TO trms_app;
+
+
 -- Representative revocation
 GRANT UPDATE (revoked_at)
 ON companies_companyrepresentative

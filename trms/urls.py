@@ -14,6 +14,8 @@ from accounts.staff import staff
 
 from companies import reviews
 
+from companies import portal
+
 urlpatterns = [
 
     path("staff/", staff, name="staff"),
@@ -71,6 +73,28 @@ urlpatterns = [
         "procurement/registrations/<int:pk>/files/<int:version_id>/",
         reviews.review_file,
         name="review_file"
+    ),
+
+
+        # Approved company dashboard
+    path(
+        "companies/<int:pk>/",
+        portal.workspace,
+        name="workspace"
+    ),
+
+    # Representative access request
+    path(
+        "companies/apply/",
+        portal.apply,
+        name="apply"
+    ),
+
+    # Independent representative authorization
+    path(
+        "procurement/access/",
+        portal.access_reviews,
+        name="access_reviews"
     ),
 
 

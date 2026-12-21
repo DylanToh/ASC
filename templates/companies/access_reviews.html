@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Representative requests{% endblock %}
+
+{% block content %}
+
+<section class="panel procurement">
+
+    <a href="{% url 'procurement' %}">
+        &larr; Company registrations
+    </a>
+
+    <h1>Representative requests</h1>
+
+    <p>
+        Confirm the applicant's identity and authority
+        before granting access.
+    </p>
+
+    {% for message in messages %}
+
+        <div class="alert alert-info" role="status">
+            {{ message }}
+        </div>
+
+    {% endfor %}
+
+    {% for item in queue %}
+
+        <div class="entry">
+
+            <div>
+
+                <strong>
+
+                    {{ item.company.name }}
+
+                    &middot;
+
+                    {{ item.company.ssm_number }}
+
+                </strong>
+
+                {{ item.applicant.email }}
+
+                <small>
+
+                    Endorsed by
+
+                    {{ item.company.registered_by.email }}
+
+                </small>
+
+            </div>
+
+            <form method="post">
+
+                {% csrf_token %}
+
+                <input
+                    type="hidden"
+                    name="id"
+                    value="{{ item.pk }}"
+                >
+
+                <button
+                    class="btn btn-success"
+                    name="action"
+                    value="approve"
+                >
+                    Approve
+                </button>
+
+                <button
+                    class="btn btn-outline-danger"
+                    name="action"
+                    value="decline"
+                >
+                    Decline
+                </button>
+
+            </form>
+
+        </div>
+
+    {% empty %}
+
+        <p>No endorsed requests.</p>
+
+    {% endfor %}
+
+</section>
+
+{% endblock %}
