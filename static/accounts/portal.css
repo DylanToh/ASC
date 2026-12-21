@@ -489,3 +489,277 @@ details p {
     }
 
 }
+
+
+/* =========================================
+   Procurement dashboard
+   ========================================= */
+
+.panel.procurement {
+    max-width: 1050px;
+    padding: clamp(24px, 5vw, 52px);
+}
+
+.procurement h1 {
+    margin-top: 24px;
+    margin-bottom: 12px;
+    font-size: 34px;
+}
+
+.procurement h2 {
+    margin-top: 34px;
+    margin-bottom: 18px;
+    font-size: 21px;
+    letter-spacing: -0.4px;
+}
+
+
+/* =========================================
+   Dashboard statistics
+   ========================================= */
+
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin: 28px 0 36px;
+}
+
+.metrics > div {
+    padding: 24px;
+    background: #f2f6fa;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+}
+
+.metrics strong {
+    display: block;
+    margin-top: 12px;
+    font-size: 36px;
+    line-height: 1.1;
+    color: var(--navy);
+}
+
+.metrics > div:first-child {
+    background: #fff9ed;
+    border-color: #f0dfb9;
+}
+
+.metrics > div:first-child strong {
+    color: #96610b;
+}
+
+.metrics > div:nth-child(2) {
+    background: #edf9f5;
+    border-color: #cae9de;
+}
+
+.metrics > div:nth-child(2) strong {
+    color: #08735d;
+}
+
+.metrics > div:nth-child(3) {
+    background: #fff3f3;
+    border-color: #f2d9d9;
+}
+
+.metrics > div:nth-child(3) strong {
+    color: #aa3838;
+}
+
+
+/* =========================================
+   Registration entries
+   ========================================= */
+
+.entry {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.entry > div {
+    min-width: 0;
+}
+
+.entry strong {
+    display: block;
+    color: var(--navy);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.entry small {
+    display: block;
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.procurement .entry a {
+    flex-shrink: 0;
+    padding: 10px 18px;
+    border-radius: 8px;
+    background: #e4f5f2;
+    color: var(--teal-dark);
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.procurement .entry a:hover {
+    background: var(--teal);
+    color: white;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 35px;
+    background: var(--background);
+    border-radius: 12px;
+    color: var(--muted);
+}
+
+.empty-state p {
+    margin: 0;
+}
+
+
+/* =========================================
+   Registration review information
+   ========================================= */
+
+.procurement dl {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 18px 24px;
+    padding: 26px;
+    margin-top: 28px;
+    background: var(--background);
+    border-radius: 14px;
+}
+
+.procurement dt {
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.procurement dd {
+    color: var(--navy);
+    font-size: 15px;
+    font-weight: 500;
+    margin: 0;
+    min-width: 0;
+}
+
+
+/* =========================================
+   Approval decision form
+   ========================================= */
+
+.procurement fieldset {
+    margin-bottom: 26px;
+}
+
+.procurement legend {
+    color: var(--muted);
+    margin-bottom: 14px;
+}
+
+.procurement .decision-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.decision-option:has(input:checked) {
+    background: #edf9f5;
+    border-color: var(--teal);
+}
+
+.decision-option:has(input[value="rejected"]:checked) {
+    background: #fff3f3;
+    border-color: #bf4545;
+}
+
+.decision-option:has(input:disabled) {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.decision-option input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--teal);
+}
+
+.procurement textarea {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    resize: vertical;
+    min-height: 110px;
+    font-size: 15px;
+}
+
+.procurement textarea:focus {
+    outline: none;
+    border-color: var(--teal);
+    box-shadow: 0 0 0 4px rgba(8, 127, 120, 0.12);
+}
+
+.procurement .primary {
+    margin-top: 24px;
+}
+
+
+/* =========================================
+   Responsive procurement dashboard
+   ========================================= */
+
+@media (max-width: 700px) {
+
+    .metrics {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .metrics > div {
+        padding: 18px;
+    }
+
+    .metrics strong {
+        font-size: 28px;
+    }
+
+    .procurement dl {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        padding: 20px;
+    }
+
+    .procurement dd {
+        margin-bottom: 14px;
+    }
+
+    .procurement h1 {
+        font-size: 27px;
+    }
+
+    .entry {
+        flex-wrap: wrap;
+    }
+
+}

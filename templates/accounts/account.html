@@ -31,6 +31,49 @@
                 </strong>
             </p>
 
+                {% if company.status == "approved" %}
+
+                <div class="alert alert-success">
+
+                    Your company registration has been approved.
+                    You may now participate in available tenders.
+
+                </div>
+
+            {% elif company.status == "rejected" %}
+
+                <div class="alert alert-danger">
+
+                    Your company registration has been rejected.
+
+                    {% with review=company.reviews.last %}
+
+                        <p class="mb-0 mt-2">
+
+                            <strong>Reason</strong>
+
+                            <br>
+
+                            {{ review.remarks }}
+
+                        </p>
+
+                    {% endwith %}
+
+                </div>
+
+            {% else %}
+
+                <div class="alert alert-warning">
+
+                    Your registration is awaiting
+                    Procurement Officer review.
+
+                </div>
+
+            {% endif %}
+
+
             {% for doc in company.documents.all %}
 
                 {% with v=doc.versions.last %}
@@ -43,7 +86,7 @@
 
                         {{ v.get_status_display }}
 
-                        {% if v.status == "clean" %}
+                        {% if v.status == "clean" and company.status != "rejected" %}
 
                             <a href="{% url 'download_document' doc.pk %}">
                                 Download

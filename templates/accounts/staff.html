@@ -28,6 +28,17 @@
 
         </article>
 
+    {% if "Procurement Officer" in roles %}
+
+        <a
+            href="{% url 'procurement' %}"
+            class="primary d-block text-center text-white text-decoration-none mt-4"
+        >
+            Review company registrations &rarr;
+        </a>
+
+    {% endif %}
+
     {% else %}
 
         <h1>Staff sign in</h1>

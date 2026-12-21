@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}Procurement dashboard{% endblock %}
+
+{% block content %}
+
+<section class="panel procurement">
+
+    <a href="{% url 'staff' %}">
+        &larr; Staff workspace
+    </a>
+
+    <h1>Company registrations</h1>
+
+    <p>
+        Review company applications and
+        verify registration documents.
+    </p>
+
+    {% for message in messages %}
+
+        <div class="alert alert-success" role="status">
+            {{ message }}
+        </div>
+
+    {% endfor %}
+
+    <!-- Registration statistics -->
+
+    <div class="metrics">
+
+        <div>
+
+            Awaiting review
+
+            <strong>
+                {{ page.paginator.count }}
+            </strong>
+
+        </div>
+
+        <div>
+
+            Approved by me
+
+            <strong>
+                {{ approved }}
+            </strong>
+
+        </div>
+
+        <div>
+
+            Rejected by me
+
+            <strong>
+                {{ rejected }}
+            </strong>
+
+        </div>
+
+    </div>
+
+    <!-- Pending registration queue -->
+
+    <h2>Pending applications</h2>
+
+    {% for item in page %}
+
+        <div class="entry">
+
+            <div>
+
+                <strong>
+                    {{ item.name }}
+                </strong>
+
+                <small>
+
+                    {{ item.ssm_number }}
+
+                    &middot;
+
+                    {{ item.created_at|date:"d M Y, H:i" }}
+
+                </small>
+
+            </div>
+
+            <a href="{% url 'review' item.pk %}">
+                Review &rarr;
+            </a>
+
+        </div>
+
+    {% empty %}
+
+        <div class="empty-state">
+
+            <p>
+                No registrations are waiting for your review.
+            </p>
+
+        </div>
+
+    {% endfor %}
+
+    <!-- Pagination -->
+
+    {% if page.has_other_pages %}
+
+        <nav class="entry">
+
+            {% if page.has_previous %}
+
+                <a href="?page={{ page.previous_page_number }}">
+                    Previous
+                </a>
+
+            {% endif %}
+
+            Page {{ page.number }}
+            of {{ page.paginator.num_pages }}
+
+            {% if page.has_next %}
+
+                <a href="?page={{ page.next_page_number }}">
+                    Next
+                </a>
+
+            {% endif %}
+
+        </nav>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

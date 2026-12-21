@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}Registration review{% endblock %}
+
+{% block content %}
+
+<section class="panel procurement">
+
+    <a href="{% url 'procurement' %}">
+        &larr; Company registrations
+    </a>
+
+    <h1>{{ company.name }}</h1>
+
+    {% for message in messages %}
+
+        <div role="alert" class="alert alert-warning">
+
+            {{ message }}
+
+        </div>
+
+    {% endfor %}
+
+    <!-- Company information -->
+
+    <dl>
+
+        <dt>SSM registration number</dt>
+
+        <dd>{{ company.ssm_number }}</dd>
+
+        <dt>Company contact</dt>
+
+        <dd>
+            {{ company.email }}
+            &middot;
+            {{ company.phone }}
+        </dd>
+
+        <dt>Registered address</dt>
+
+        <dd>
+            {{ company.address|linebreaksbr }}
+        </dd>
+
+    </dl>
+
+    <!-- Registration documents -->
+
+    <h2>Registration documents</h2>
+
+    {% for doc, version in files %}
+
+        <div class="entry">
+
+            <div>
+
+                <strong>
+                    {{ doc.get_kind_display }}
+                </strong>
+
+                <small>
+
+                    Version {{ version.version }}
+
+                    &middot;
+
+                    {{ version.get_status_display }}
+
+                </small>
+
+            </div>
+
+            {% if version.status == "clean" %}
+
+                <a href="{% url 'review_file' company.pk version.pk %}">
+                    Download
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    {% endfor %}
+
+    <!-- Registration decision -->
+
+    <h2>Record decision</h2>
+
+    {% if not ready %}
+
+        <div class="alert alert-warning">
+
+            Both documents must be cleared
+            before approval.
+
+        </div>
+
+    {% endif %}
+
+    <form method="post">
+
+        {% csrf_token %}
+
+        <input
+            type="hidden"
+            name="snapshot"
+            value="{{ snapshot }}"
+        >
+
+        {{ form.non_field_errors }}
+
+        <fieldset>
+
+            <legend class="h6">
+                Choose one decision
+            </legend>
+
+            {{ form.decision.errors }}
+
+            <label class="decision-option">
+
+                <input
+                    type="radio"
+                    name="decision"
+                    value="approved"
+                    {% if not ready %}disabled{% endif %}
+                    required
+                >
+
+                Approve registration
+
+            </label>
+
+            <label class="decision-option">
+
+                <input
+                    type="radio"
+                    name="decision"
+                    value="rejected"
+                    required
+                >
+
+                Reject registration
+
+            </label>
+
+        </fieldset>
+
+        <label for="id_remarks">
+
+            Remarks
+            (required for rejection, up to 500 characters)
+
+        </label>
+
+        {{ form.remarks }}
+
+        {{ form.remarks.errors }}
+
+        <button class="primary" type="submit">
+
+            Confirm final decision
+
+        </button>
+
+    </form>
+
+</section>
+
+{% endblock %}

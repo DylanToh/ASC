@@ -12,6 +12,8 @@ from companies.views import register
 
 from accounts.staff import staff
 
+from companies import reviews
+
 urlpatterns = [
 
     path("staff/", staff, name="staff"),
@@ -49,4 +51,27 @@ urlpatterns = [
         evaluator_download,
         name="evaluator_download"
     ),
+
+    # Procurement dashboard
+    path(
+        "procurement/",
+        reviews.dashboard,
+        name="procurement"
+    ),
+
+    # Company registration review
+    path(
+        "procurement/registrations/<int:pk>/",
+        reviews.review,
+        name="review"
+    ),
+
+    # Secure registration document download
+    path(
+        "procurement/registrations/<int:pk>/files/<int:version_id>/",
+        reviews.review_file,
+        name="review_file"
+    ),
+
+
 ]
