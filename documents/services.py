@@ -15,6 +15,10 @@ from .validators import MAX_BYTES, validate_upload
 from audit.services import record
 
 
+from contextlib import ExitStack, contextmanager
+from functools import partial
+
+
 
 def _get_document(actor, company_id, kind, reference, supporting_id):
     kinds = Document.Kind
@@ -91,6 +95,20 @@ def _get_document(actor, company_id, kind, reference, supporting_id):
 
 
 
+@contextmanager
+def upload_batch():
+
+    # Track files created during this transaction
+    with ExitStack() as cleanup:
+
+        with transaction.atomic(durable=True):
+
+            yield partial(_store, cleanup)
+
+        # Keep files after a successful database commit
+        cleanup.pop_all()
+
+
 def upload_document(
     actor,
     company_id,
@@ -100,10 +118,33 @@ def upload_document(
     reference=None,
     supporting_id=None
 ):
-    # Verify user role
+
+    with upload_batch() as store:
+
+        return store(
+            actor,
+            company_id,
+            kind,
+            upload,
+            reference=reference,
+            supporting_id=supporting_id
+        )
+
+
+def _store(
+    cleanup,
+    actor,
+    company_id,
+    kind,
+    upload,
+    *,
+    reference=None,
+    supporting_id=None
+):
+
+    # Verify user authorization
     require_role(actor, Role.COMPANY)
 
-    # Read and validate the same file content
     upload.seek(0)
     data = upload.read(MAX_BYTES + 1)
 
@@ -111,51 +152,43 @@ def upload_document(
         ContentFile(data, name=upload.name)
     )
 
-    created_path = None
+    # Verify document ownership
+    document = _get_document(
+        actor,
+        company_id,
+        kind,
+        reference,
+        supporting_id
+    )
 
-    try:
-        with transaction.atomic(durable=True):
+    latest = document.versions.aggregate(
+        n=Max("version")
+    )["n"]
 
-            # Verify document ownership
-            document = _get_document(
-                actor,
-                company_id,
-                kind,
-                reference,
-                supporting_id
-            )
+    # Create a pending document version
+    version = DocumentVersion.objects.create(
+        document=document,
+        version=(latest or 0) + 1,
+        uploaded_by=actor,
+        **metadata,
+    )
 
-            # Calculate the next version number
-            latest = document.versions.aggregate(
-                n=Max("version")
-            )["n"]
+    # Store the uploaded file in quarantine
+    path = quarantine_path(version.storage_key)
 
-            # Create pending document version
-            version = DocumentVersion.objects.create(
-                document=document,
-                version=(latest or 0) + 1,
-                uploaded_by=actor,
-                **metadata,
-            )
+    with path.open("xb") as stream:
 
-            # Store file in quarantine
-            path = quarantine_path(version.storage_key)
+        cleanup.callback(
+            path.unlink,
+            missing_ok=True
+        )
 
-            with path.open("xb") as stream:
-                created_path = path
-                stream.write(data)
+        stream.write(data)
 
-            record(
-                actor,
-                "document.uploaded",
-                version
-            )
+    record(
+        actor,
+        "document.uploaded",
+        version
+    )
 
-        return version
-
-    except Exception:
-        # Remove newly created file if the operation fails
-        if created_path is not None:
-            created_path.unlink(missing_ok=True)
-
-        raise
+    return version

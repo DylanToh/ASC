@@ -18,11 +18,46 @@
 
     {% for company in companies %}
 
-        <p>
-            {{ company.name }}
-            ·
-            {{ company.get_status_display }}
-        </p>
+        <article>
+
+            <h3 class="h5">
+                {{ company.name }}
+            </h3>
+
+            <p>
+                Registration status &middot;
+                <strong>
+                    {{ company.get_status_display }}
+                </strong>
+            </p>
+
+            {% for doc in company.documents.all %}
+
+                {% with v=doc.versions.last %}
+
+                    <p>
+
+                        {{ doc.get_kind_display }}
+
+                        &middot;
+
+                        {{ v.get_status_display }}
+
+                        {% if v.status == "clean" %}
+
+                            <a href="{% url 'download_document' doc.pk %}">
+                                Download
+                            </a>
+
+                        {% endif %}
+
+                    </p>
+
+                {% endwith %}
+
+            {% endfor %}
+
+        </article>
 
     {% empty %}
 

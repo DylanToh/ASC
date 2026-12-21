@@ -8,9 +8,12 @@ from documents.views import (
     evaluator_download
 )
 
+from companies.views import register
 
 urlpatterns = [
 
+    path("register/", register, name="register"),
+    
     # Authentication
     path(
         "",

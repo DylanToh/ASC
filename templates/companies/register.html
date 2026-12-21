@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Register a company{% endblock %}
+
+{% block content %}
+
+<section class="panel registration">
+
+    <a href="{% url 'login' %}">
+        &larr; Back to sign in
+    </a>
+
+    <h1>Register a company</h1>
+
+    <p>
+        Your work email will be your sign-in
+        and company contact address.
+    </p>
+
+    {% if limited %}
+
+        <p class="alert alert-warning" role="alert">
+            Too many attempts. Wait one minute
+            before trying again.
+        </p>
+
+    {% else %}
+
+        <form method="post"
+              enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            {% if form.errors %}
+
+                <p class="alert alert-danger" role="alert">
+                    Check the fields below and
+                    select both files again.
+                </p>
+
+            {% endif %}
+
+            <div class="fields">
+
+                {% for field in form %}
+
+                    {% if field.name == "email" %}
+
+                        <h2>
+                            01 &nbsp; Representative account
+                        </h2>
+
+                        <small>
+                            Use a password of 12 to 128 characters.
+                        </small>
+
+                    {% elif field.name == "name" %}
+
+                        <h2>
+                            02 &nbsp; Company details
+                        </h2>
+
+                    {% elif field.name == "certificate" %}
+
+                        <h2>
+                            03 &nbsp; Supporting documents
+                        </h2>
+
+                        <small>
+                            PDF, DOCX, XLSX or PPTX.
+                            Maximum 10 MiB per file.
+                        </small>
+
+                    {% endif %}
+
+                    <div class="{% if field.name == 'address' %}wide{% endif %}">
+
+                        {{ field.label_tag }}
+
+                        {{ field }}
+
+                        {{ field.errors }}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            <button type="submit" class="primary">
+                Submit for review &rarr;
+            </button>
+
+        </form>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

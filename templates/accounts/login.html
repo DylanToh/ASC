@@ -58,6 +58,15 @@
         <p>
             Use your company representative account.
         </p>
+        
+        {% for message in messages %}
+
+            <p role="status" class="alert alert-success">
+                {{ message }}
+            </p>
+
+        {% endfor %}
+
 
         {% if limited %}
 
@@ -116,6 +125,15 @@
             </form>
 
         {% endif %}
+
+
+        <p class="register-link">
+            New company?
+            <a href="{% url 'register' %}">
+                Register a company
+            </a>
+        </p>
+
 
         <details>
 
