@@ -161,10 +161,9 @@ def current_stage(actor, reference):
 
     case = _case(reference)
 
-    # Lock approval stages
+    # Retrieve approval stages under the locked evaluation
     stages = list(
-        case.stages.select_for_update()
-        .order_by("level")
+        case.stages.order_by("level")
     )
 
     # Verify complete approval configuration

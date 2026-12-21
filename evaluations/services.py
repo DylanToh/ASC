@@ -264,7 +264,16 @@ def save_evaluation(
         evaluation.finalized_at = timezone.now()
 
     evaluation.full_clean()
-    evaluation.save()
+
+    evaluation.save(
+        update_fields=[
+            "technical",
+            "financial",
+            "remarks",
+            "revision",
+            "finalized_at"
+        ]
+    )
 
     if finalize:
 

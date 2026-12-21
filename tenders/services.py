@@ -143,7 +143,13 @@ def save_draft(
     draft.amount = amount
 
     draft.full_clean()
-    draft.save()
+
+    draft.save(
+        update_fields=[
+            "proposal",
+            "amount"
+        ] if draft.pk else None
+    )
 
     record(actor, "draft.saved", draft)
 
