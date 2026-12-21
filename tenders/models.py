@@ -183,4 +183,11 @@ class TenderSubmission(models.Model):
                 ),
                 name="valid_submission_state",
             ),
+            
+            # Prevent multiple winning submissions
+            models.UniqueConstraint(
+                fields=["tender"],
+                condition=models.Q(status="awarded"),
+                name="one_award_per_tender",
+            ),
         ]
