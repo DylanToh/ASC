@@ -4,13 +4,12 @@ from django.core.exceptions import SuspiciousFileOperation
 from django.db import transaction
 from django.utils import timezone
 
+from audit.services import record
+
 from .models import DocumentVersion
 from .scanner import scan_bytes
 from .storage import private_path, quarantine_path
 from .validators import MAX_BYTES
-
-
-from audit.services import record
 
 Status = DocumentVersion.Status
 
@@ -80,10 +79,13 @@ def inspect_version(version_id, *, retry=False):
     )
 
     # Prevent repeated inspection of completed documents
-    if version.status != Status.PENDING:
-
-        if not (retry and version.status == Status.ERROR):
-            return version.status
+    if (
+        version.status != Status.PENDING
+        and not (
+            retry and version.status == Status.ERROR
+        )
+    ):
+        return version.status
 
     try:
         version.status = _scan_and_store(version)

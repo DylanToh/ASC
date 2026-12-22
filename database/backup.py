@@ -1,14 +1,12 @@
 import hashlib
 import os
 import subprocess
-
 from datetime import datetime
 from getpass import getpass
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import psycopg
-
 
 # =========================================
 # Backup configuration

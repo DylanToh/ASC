@@ -1,3 +1,5 @@
+from typing import ClassVar
+
 from django.conf import settings
 from django.db import models
 from django.db.models import F, Q
@@ -31,7 +33,7 @@ class ApprovalStage(models.Model):
 
     class Meta:
 
-        constraints = [
+        constraints: ClassVar[list] = [
 
             # Only three approval levels are allowed
             models.CheckConstraint(
@@ -89,7 +91,7 @@ class ApprovalDecision(models.Model):
 
     class Meta:
 
-        constraints = [
+        constraints: ClassVar[list] = [
 
             models.CheckConstraint(
                 condition=(

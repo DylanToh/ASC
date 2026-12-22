@@ -1,9 +1,13 @@
+from contextlib import ExitStack, contextmanager
+from functools import partial
+
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.files.base import ContentFile
 from django.db import transaction
 from django.db.models import Max
 
 from accounts.roles import Role, require_role
+from audit.services import record
 from companies.models import Company
 from companies.services import require_submission_access
 from tenders.models import Tender, TenderSubmission
@@ -11,13 +15,6 @@ from tenders.models import Tender, TenderSubmission
 from .models import Document, DocumentVersion
 from .storage import quarantine_path
 from .validators import MAX_BYTES, validate_upload
-
-from audit.services import record
-
-
-from contextlib import ExitStack, contextmanager
-from functools import partial
-
 
 
 def _get_document(actor, company_id, kind, reference, supporting_id):

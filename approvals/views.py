@@ -2,19 +2,12 @@ from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db.models import OuterRef, Subquery
 from django.shortcuts import get_object_or_404, redirect, render
-
 from django.views.decorators.cache import never_cache
-
-from django.views.decorators.http import (
-    require_GET,
-    require_http_methods
-)
+from django.views.decorators.http import require_GET, require_http_methods
 
 from accounts.roles import Role
-
 from evaluations.models import Evaluation
 from evaluations.views import guard
-
 from tenders.models import TenderSubmission as Bid
 
 from . import services

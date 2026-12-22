@@ -1,6 +1,5 @@
 from .settings import *
 
-
 # Isolated database for authentication tests
 DATABASES = {
     "default": {

@@ -8,7 +8,6 @@ from django.utils import timezone
 
 from accounts.models import User
 from accounts.roles import Role
-
 from audit.models import AuditEvent
 from companies.models import Company
 from notifications.models import EmailJob

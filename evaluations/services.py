@@ -4,16 +4,14 @@ from django.utils import timezone
 
 from accounts.models import User
 from accounts.roles import Role, require_role
+from audit.services import record
 from companies.models import Company
 from documents.access import verified_bytes
 from documents.models import Document
-from tenders.models import Tender, TenderSubmission as Bid
+from tenders.models import Tender
+from tenders.models import TenderSubmission as Bid
 
 from .models import Evaluation
-
-from audit.services import record
-
-
 
 
 def _linked(user, bid):

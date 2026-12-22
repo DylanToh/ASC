@@ -1,21 +1,12 @@
 import hashlib
 import hmac
 import re
-
+import zlib
 from io import BytesIO
 from pathlib import PureWindowsPath
-
-from zipfile import (
-    BadZipFile,
-    ZipFile,
-    ZIP_STORED,
-    ZIP_DEFLATED
-)
+from zipfile import ZIP_DEFLATED, ZIP_STORED, BadZipFile, ZipFile
 
 from django.core.exceptions import ValidationError
-
-import zlib
-
 
 # Maximum upload size: 10 MiB
 MAX_BYTES = 10 * 1024 * 1024
@@ -121,7 +112,7 @@ def validate_upload(upload):
     if not re.fullmatch(
         r"[\w][\w ()-]{0,114}\.(pdf|docx|xlsx|pptx)",
         name,
-        re.I
+        re.IGNORECASE
     ):
         raise ValidationError(
             "Use a simple PDF, DOCX, XLSX or PPTX filename."

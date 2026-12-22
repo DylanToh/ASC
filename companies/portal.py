@@ -1,3 +1,5 @@
+from typing import ClassVar
+
 from django import forms
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -11,7 +13,6 @@ from django.views.decorators.http import require_http_methods, require_POST
 from accounts.roles import Role, require_role
 from accounts.staff import limited
 from accounts.views import company_only
-
 from audit.services import record
 
 from .models import AccessRequest, Company, CompanyRepresentative
@@ -38,13 +39,13 @@ class ContactForm(forms.ModelForm):
 
         model = Company
 
-        fields = [
+        fields: ClassVar[list] = [
             "email",
             "phone",
             "address"
         ]
 
-        widgets = {
+        widgets: ClassVar[dict] = {
             "address": forms.Textarea(
                 attrs={"rows": 3}
             )

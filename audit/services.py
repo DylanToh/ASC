@@ -1,6 +1,7 @@
 from django.db import transaction
 
 from notifications.models import EmailJob
+
 from .models import AuditEvent
 
 

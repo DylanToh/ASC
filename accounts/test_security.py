@@ -4,15 +4,10 @@ from unittest.mock import patch
 from django.conf import settings
 from django.contrib.auth import SESSION_KEY
 from django.contrib.auth.models import Group
-
-from django.contrib.auth.password_validation import (
-    validate_password
-)
-
+from django.contrib.auth.password_validation import validate_password
 from django.contrib.sessions.models import Session
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
-
 from django.test import Client, TestCase
 from django.urls import reverse
 from django.utils import timezone

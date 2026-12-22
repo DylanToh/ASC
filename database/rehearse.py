@@ -1,18 +1,14 @@
 import re
 import subprocess
 import sys
-
 from getpass import getpass
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from uuid import uuid4
 
 import psycopg
-
-from psycopg import sql
-
 from backup import OUT, PG, ZIP, digest
-
+from psycopg import sql
 
 # =========================================
 # Recovery validation
@@ -220,11 +216,11 @@ def rehearse(folder):
 
     ident = sql.Identifier(name)
 
-    host = dict(
-        host="127.0.0.1",
-        port=5432,
-        connect_timeout=10
-    )
+    host = {
+        "host": "127.0.0.1",
+        "port": 5432,
+        "connect_timeout": 10,
+    }
 
     # Connect to PostgreSQL maintenance database
     with psycopg.connect(

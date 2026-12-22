@@ -1,8 +1,7 @@
 from django.utils.cache import add_never_cache_headers
 
-
 # Content Security Policy
-POLICY = "; ".join([
+DIRECTIVES = [
 
     # Deny unspecified resource types
     "default-src 'none'",
@@ -34,8 +33,9 @@ POLICY = "; ".join([
     # Restrict browser network connections
     "connect-src 'self'",
 
-])
+]
 
+POLICY = "; ".join(DIRECTIVES)
 
 def browser_security(get_response):
 

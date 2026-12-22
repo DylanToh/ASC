@@ -1,4 +1,5 @@
 import uuid
+from typing import ClassVar
 
 from django.conf import settings
 from django.db import models
@@ -34,7 +35,7 @@ class Document(models.Model):
     )
 
     class Meta:
-        constraints = [
+        constraints: ClassVar[list] = [
             models.CheckConstraint(
                 condition=(
                     models.Q(
@@ -127,7 +128,7 @@ class DocumentVersion(models.Model):
     )
 
     class Meta:
-        constraints = [
+        constraints: ClassVar[list] = [
             models.UniqueConstraint(
                 fields=["document", "version"],
                 name="unique_document_version",

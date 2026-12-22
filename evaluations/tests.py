@@ -1,5 +1,4 @@
 import hashlib
-
 from datetime import timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -11,17 +10,12 @@ from django.utils import timezone
 
 from accounts.models import StaffDevice, User
 from accounts.roles import Role
-
 from audit.models import AuditEvent
 from companies.models import Company
 from documents.models import DocumentVersion
 from notifications.models import EmailJob
-
-from tenders.models import (
-    Tender,
-    TenderCategory,
-    TenderSubmission as Bid
-)
+from tenders.models import Tender, TenderCategory
+from tenders.models import TenderSubmission as Bid
 
 from .models import Evaluation
 
@@ -176,13 +170,13 @@ class BidFixture(TestCase):
             "officer": self.officer.pk
         }
 
-        self.data = dict(
-            action="save",
-            revision=0,
-            technical=85,
-            financial=78
-        )
 
+        self.data = {
+            "action": "save",
+            "revision": 0,
+            "technical": 85,
+            "financial": 78,
+        }        
         self.login_as(self.buyer)
 
 

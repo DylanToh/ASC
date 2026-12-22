@@ -52,6 +52,7 @@ def scan_bytes(data):
             timeout=settings.CLAMAV_TIMEOUT,
             env=env,
             shell=False,
+            check=False,
         )
 
     except (OSError, subprocess.TimeoutExpired):

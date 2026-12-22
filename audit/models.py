@@ -1,3 +1,5 @@
+from typing import ClassVar
+
 from django.conf import settings
 from django.db import models
 
@@ -27,7 +29,7 @@ class AuditEvent(models.Model):
 
     class Meta:
 
-        indexes = [
+        indexes: ClassVar[list] = [
             models.Index(
                 fields=["resource", "resource_id"]
             )

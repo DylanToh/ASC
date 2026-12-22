@@ -1,3 +1,5 @@
+from typing import ClassVar
+
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
@@ -59,13 +61,13 @@ class EmailJob(models.Model):
 
     class Meta:
 
-        indexes = [
+        indexes: ClassVar[list] = [
             models.Index(
                 fields=["status", "next_attempt"]
             )
         ]
 
-        constraints = [
+        constraints: ClassVar[list] = [
 
             models.CheckConstraint(
                 condition=(

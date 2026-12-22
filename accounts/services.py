@@ -3,10 +3,11 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.utils import timezone
 
-from .models import RoleChangeRequest as Change, User
-from .roles import Role, require_role
-
 from audit.services import record
+
+from .models import RoleChangeRequest as Change
+from .models import User
+from .roles import Role, require_role
 
 
 def check_change(target, role, action):

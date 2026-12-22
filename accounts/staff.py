@@ -1,14 +1,11 @@
 import pyotp
-
 from cryptography.fernet import Fernet, InvalidToken
-
 from django.conf import settings
 from django.contrib.auth import authenticate, login
 from django.core.cache import cache
 from django.db import transaction
 from django.shortcuts import redirect, render
 from django.utils import timezone
-
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_http_methods

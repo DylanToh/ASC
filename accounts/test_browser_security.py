@@ -5,18 +5,10 @@ from django.conf import settings
 from django.contrib.auth.models import Group
 from django.core import mail
 from django.core.cache import cache
-
-from django.test import (
-    Client,
-    TestCase,
-    override_settings
-)
-
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
-from notifications.management.commands.send_notifications import (
-    deliver_one
-)
+from notifications.management.commands.send_notifications import deliver_one
 
 from .models import User
 from .roles import Role

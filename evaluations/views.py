@@ -3,18 +3,11 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.utils import timezone
-
 from django.views.decorators.cache import never_cache
-
-from django.views.decorators.http import (
-    require_GET,
-    require_POST,
-    require_http_methods
-)
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from accounts.models import User
 from accounts.roles import Role, require_role
-
 from documents.models import DocumentVersion
 from tenders.models import TenderSubmission as Bid
 

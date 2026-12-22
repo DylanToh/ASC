@@ -1,5 +1,5 @@
-from django.contrib.auth.models import Group
 from django.contrib import messages
+from django.contrib.auth.models import Group
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError
@@ -10,9 +10,7 @@ from django.views.decorators.http import require_http_methods
 
 from accounts.models import User
 from accounts.roles import Role
-
 from audit.services import record
-
 from documents.models import Document
 from documents.services import upload_batch
 

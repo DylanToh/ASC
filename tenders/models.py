@@ -1,4 +1,5 @@
 import uuid
+from typing import ClassVar
 
 from django.conf import settings
 from django.db import models
@@ -12,7 +13,7 @@ class TenderCategory(models.Model):
     is_active = models.BooleanField(default=True)
 
     class Meta:
-        constraints = [
+        constraints: ClassVar[list] = [
             models.UniqueConstraint(
                 Upper(Trim("name")),
                 name="unique_tender_category"
@@ -64,7 +65,7 @@ class Tender(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        constraints = [
+        constraints: ClassVar[list] = [
             models.UniqueConstraint(
                 Upper(Trim("reference")),
                 name="unique_tender_reference"
@@ -151,7 +152,7 @@ class TenderSubmission(models.Model):
     )
 
     class Meta:
-        constraints = [
+        constraints: ClassVar[list] = [
             models.CheckConstraint(
                 condition=(
                     models.Q(amount__isnull=True)

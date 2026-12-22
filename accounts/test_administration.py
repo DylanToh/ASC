@@ -1,20 +1,18 @@
 from unittest.mock import patch
 
+from django.contrib.auth import SESSION_KEY
 from django.contrib.auth.models import Group
 from django.db import IntegrityError
 from django.test import Client, TestCase
 from django.urls import reverse
 
-from tenders.models import TenderCategory
-
-from .models import User, StaffDevice
-from .models import RoleChangeRequest as Change
-from .roles import Role
-
-from django.contrib.auth import SESSION_KEY
-
 from audit.models import AuditEvent
 from notifications.models import EmailJob
+from tenders.models import TenderCategory
+
+from .models import RoleChangeRequest as Change
+from .models import StaffDevice, User
+from .roles import Role
 
 
 class AdministrationTests(TestCase):

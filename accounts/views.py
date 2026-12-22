@@ -1,8 +1,10 @@
+from time import time
+
+from django.conf import settings
 from django.contrib.auth import SESSION_KEY, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.views import LoginView
-
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Q
@@ -13,13 +15,9 @@ from django.views.decorators.cache import never_cache
 from audit.services import record
 from companies.models import Company
 
-from .roles import Role
-
 from .models import StaffDevice
+from .roles import Role
 from .staff import limited, staff_roles
-
-from time import time
-from django.conf import settings
 
 
 def company_only(user):

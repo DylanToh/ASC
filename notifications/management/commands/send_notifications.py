@@ -8,10 +8,8 @@ from django.core.validators import validate_email
 from django.db import transaction
 from django.utils import timezone
 
-from notifications.models import EmailJob
-
 from accounts.recovery import reset_body, usable
-
+from notifications.models import EmailJob
 
 
 @transaction.atomic(durable=True)

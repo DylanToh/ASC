@@ -1,20 +1,15 @@
 from secrets import token_urlsafe
+from unittest.mock import patch
 
+import pyotp
+from cryptography.fernet import Fernet
 from django.contrib.auth.models import Group
 from django.core.cache import cache
 from django.test import TestCase
-
-from .models import User
-from .roles import Role
-
-from unittest.mock import patch
-
-from cryptography.fernet import Fernet
-import pyotp
-
 from django.utils import timezone
 
-from .models import StaffDevice
+from .models import StaffDevice, User
+from .roles import Role
 
 
 class PortalTests(TestCase):

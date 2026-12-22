@@ -1,24 +1,19 @@
 from io import BytesIO
 
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import transaction
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
 from accounts.roles import Role, require_role
+from audit.services import record
 from companies.models import Company
+from evaluations.services import assigned_evaluation
 
 from .access import verified_bytes
 from .models import Document
-
-
-from django.core.exceptions import PermissionDenied, ValidationError
-from django.db import transaction
-
-from evaluations.services import assigned_evaluation
-
-
-from audit.services import record
 
 
 def _can_download(actor, document):

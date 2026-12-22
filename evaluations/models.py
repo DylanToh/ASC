@@ -1,3 +1,5 @@
+from typing import ClassVar
+
 from django.conf import settings
 from django.db import models
 from django.db.models import F, Q
@@ -57,7 +59,7 @@ class Evaluation(models.Model):
 
     class Meta:
 
-        constraints = [
+        constraints: ClassVar[list] = [
 
             # Prevent self-assignment
             models.CheckConstraint(

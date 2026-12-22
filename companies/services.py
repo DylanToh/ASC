@@ -2,9 +2,9 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 
 from accounts.roles import Role, require_role
-from .models import Company, RegistrationReview
-
 from audit.services import record
+
+from .models import Company, RegistrationReview
 
 
 def registration_documents_cleared(company):
@@ -70,15 +70,16 @@ def review_registration(actor, company_id, decision, remarks=""):
 
 
     # Establish initial company representative membership
-    if decision == Company.Status.APPROVED:
-
-        if not company.representatives.filter(
+    if (
+        decision == Company.Status.APPROVED
+        and not company.representatives.filter(
             user_id=company.registered_by_id
-        ).exists():
+        ).exists()
+    ):
 
-            company.representatives.create(
-                user_id=company.registered_by_id
-            )
+        company.representatives.create(
+            user_id=company.registered_by_id
+        )
     
 
 

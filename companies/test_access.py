@@ -1,12 +1,12 @@
-from django.test import Client, TestCase
-from django.urls import reverse
 from django.contrib.auth.models import Group
 from django.core.cache import cache
+from django.test import Client, TestCase
+from django.urls import reverse
 
-from accounts.models import User, StaffDevice
+from accounts.models import StaffDevice, User
 from accounts.roles import Role
 
-from .models import Company, AccessRequest
+from .models import AccessRequest, Company
 
 
 class AccessTests(TestCase):

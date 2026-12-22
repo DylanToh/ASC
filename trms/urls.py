@@ -1,32 +1,17 @@
 from django.contrib.auth.views import LogoutView
 from django.urls import path
 
-from accounts.views import CompanyLogin, account
-
-from documents.views import (
-    download_document,
-    evaluator_download
-)
-
-from companies.views import register
-
-from accounts.staff import staff
-
-from companies import reviews
-
-from companies import portal
-
-from accounts.administration import administration
-
-from tenders import views as tv
-
-from evaluations import views as ev
-
-from approvals import views as av
-
-from audit import views as audit_views
-
 from accounts import recovery
+from accounts.administration import administration
+from accounts.staff import staff
+from accounts.views import CompanyLogin, account
+from approvals import views as av
+from audit import views as audit_views
+from companies import portal, reviews
+from companies.views import register
+from documents.views import download_document, evaluator_download
+from evaluations import views as ev
+from tenders import views as tv
 
 urlpatterns = [
 

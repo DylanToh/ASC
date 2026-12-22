@@ -2,14 +2,8 @@ from django.urls import reverse
 
 from accounts.roles import Role
 from audit.models import AuditEvent
-
+from evaluations.services import assign_evaluator, save_evaluation
 from evaluations.tests import BidFixture
-
-from evaluations.services import (
-    assign_evaluator,
-    save_evaluation
-)
-
 from notifications.models import EmailJob
 
 from .models import ApprovalDecision, ApprovalStage

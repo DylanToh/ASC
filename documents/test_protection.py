@@ -1,5 +1,4 @@
 import hashlib
-
 from io import BytesIO
 from unittest.mock import patch
 from zipfile import ZipFile
@@ -7,29 +6,20 @@ from zipfile import ZipFile
 from django.contrib.auth.models import Group
 from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
-
-from django.test import (
-    RequestFactory,
-    SimpleTestCase,
-    override_settings
-)
-
+from django.test import RequestFactory, SimpleTestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from django.views.debug import SafeExceptionReporterFilter
 
 from accounts.models import User
 from accounts.roles import Role
-
 from audit.models import AuditEvent
-
 from evaluations.tests import BidFixture
-
 from tenders.views import bid_page
 
 from .access import verified_bytes
-from .validators import validate_upload
 from .inspection import inspect_version
+from .validators import validate_upload
 
 
 class UploadTests(SimpleTestCase):
@@ -89,16 +79,14 @@ class UploadTests(SimpleTestCase):
             "word/vbaProject.bin"
         ):
 
-            with self.subTest(name=name):
+            with self.subTest(name=name), self.assertRaises(ValidationError):
 
-                with self.assertRaises(ValidationError):
-
-                    validate_upload(
-                        ContentFile(
-                            self.package(name),
-                            name="Offer.docx"
-                        )
+                validate_upload(
+                    ContentFile(
+                        self.package(name),
+                        name="Offer.docx"
                     )
+                )
 
     def test_invalid_uploads(self):
 
@@ -125,16 +113,14 @@ class UploadTests(SimpleTestCase):
             ("Offer.exe.pdf", b"%PDF-1.7\n%%EOF"),
         ):
 
-            with self.subTest(name=name):
+            with self.subTest(name=name), self.assertRaises(ValidationError):
 
-                with self.assertRaises(ValidationError):
-
-                    validate_upload(
-                        ContentFile(
-                            data,
-                            name=name
-                        )
+                validate_upload(
+                    ContentFile(
+                        data,
+                        name=name
                     )
+                )
 
     @override_settings(DEBUG=False)
     def test_bid_error_report(self):
@@ -152,15 +138,13 @@ class UploadTests(SimpleTestCase):
         with patch(
             "tenders.views.process",
             side_effect=RuntimeError
-        ):
+        ), self.assertRaises(RuntimeError):
 
-            with self.assertRaises(RuntimeError):
-
-                bid_page(
-                    request,
-                    1,
-                    "test"
-                )
+            bid_page(
+                request,
+                1,
+                "test"
+            )
 
         reporter = SafeExceptionReporterFilter()
 

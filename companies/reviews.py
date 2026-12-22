@@ -9,7 +9,6 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
 from accounts.roles import Role, require_role
-
 from documents.models import Document, DocumentVersion
 from documents.views import _attachment
 

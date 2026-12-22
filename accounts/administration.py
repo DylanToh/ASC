@@ -8,10 +8,10 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
 from audit.services import record
-
 from tenders.models import TenderCategory
 
-from .models import RoleChangeRequest as Change, User
+from .models import RoleChangeRequest as Change
+from .models import User
 from .roles import Role, require_role
 from .services import request_change, review_change
 

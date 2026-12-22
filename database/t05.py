@@ -1,6 +1,5 @@
 import os
 import time
-
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from getpass import getpass
@@ -9,9 +8,7 @@ from uuid import uuid4
 
 import django
 import psycopg
-
 from psycopg import sql
-
 
 # =========================================
 # Test validation
@@ -120,28 +117,13 @@ def temporary_database():
 
 def run_cases():
 
-    from django.core.exceptions import (
-        PermissionDenied,
-        ValidationError
-    )
-
-    from django.db import (
-        connection,
-        connections,
-        transaction
-    )
-
+    from django.core.exceptions import PermissionDenied, ValidationError
+    from django.db import connection, connections, transaction
     from django.test import Client
 
-    from approvals.tests import ApprovalTests
-
     from approvals.models import ApprovalDecision
-
-    from approvals.services import (
-        assign_panel,
-        decide
-    )
-
+    from approvals.services import assign_panel, decide
+    from approvals.tests import ApprovalTests
     from audit.models import AuditEvent
     from notifications.models import EmailJob
 
@@ -433,11 +415,7 @@ def main():
         django.setup()
 
         from django.core.management import call_command
-
-        from django.db import (
-            connection,
-            connections
-        )
+        from django.db import connection, connections
 
         try:
 

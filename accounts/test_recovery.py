@@ -12,11 +12,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from audit.models import AuditEvent
-
-from notifications.management.commands.send_notifications import (
-    deliver_one
-)
-
+from notifications.management.commands.send_notifications import deliver_one
 from notifications.models import EmailJob
 
 from .models import StaffDevice, User
@@ -312,14 +308,12 @@ class RecoveryTests(TestCase):
         with patch(
             "accounts.recovery.record",
             side_effect=RuntimeError("audit down")
-        ):
+        ), self.assertRaises(RuntimeError):
 
-            with self.assertRaises(RuntimeError):
-
-                self.client.post(
-                    path,
-                    data
-                )
+            self.client.post(
+                path,
+                data
+            )
 
         self.user.refresh_from_db()
 

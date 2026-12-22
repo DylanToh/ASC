@@ -7,24 +7,18 @@ from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
-
-from django.views.decorators.http import (
-    require_GET,
-    require_POST,
-    require_http_methods
-)
+from django.views.decorators.debug import sensitive_post_parameters
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from accounts.roles import Role, require_role
 from companies.services import require_submission_access
-
 from documents.models import Document
 from documents.services import upload_batch
 
 from . import services
 from .forms import BidForm, TenderForm
-from .models import Tender, TenderCategory, TenderSubmission as Bid
-
-from django.views.decorators.debug import sensitive_post_parameters
+from .models import Tender, TenderCategory
+from .models import TenderSubmission as Bid
 
 
 def procurement(request):

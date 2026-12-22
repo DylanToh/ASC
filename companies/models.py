@@ -1,3 +1,5 @@
+from typing import ClassVar
+
 from django.conf import settings
 from django.db import models
 from django.db.models.functions import Trim, Upper
@@ -34,7 +36,7 @@ class Company(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        constraints = [
+        constraints: ClassVar[list] = [
             models.UniqueConstraint(
                 Upper(Trim("ssm_number")),
                 name="unique_company_ssm_number",
@@ -74,7 +76,7 @@ class CompanyRepresentative(models.Model):
     )
 
     class Meta:
-        constraints = [
+        constraints: ClassVar[list] = [
             models.UniqueConstraint(
                 fields=["company", "user"],
                 condition=models.Q(revoked_at__isnull=True),
@@ -125,7 +127,7 @@ class RegistrationReview(models.Model):
     reviewed_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        constraints = [
+        constraints: ClassVar[list] = [
             models.CheckConstraint(
                 condition=(
                     models.Q(decision="approved")
@@ -164,7 +166,7 @@ class AccessRequest(models.Model):
 
     class Meta:
 
-        constraints = [
+        constraints: ClassVar[list] = [
 
             # Prevent duplicate active requests
             models.UniqueConstraint(

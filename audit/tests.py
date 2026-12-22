@@ -9,11 +9,7 @@ from django.utils import timezone
 
 from accounts.models import StaffDevice, User
 from accounts.roles import Role
-
-from notifications.management.commands.send_notifications import (
-    deliver_one
-)
-
+from notifications.management.commands.send_notifications import deliver_one
 from notifications.models import EmailJob
 from tenders.models import TenderCategory
 
@@ -209,20 +205,18 @@ class AuditTests(TestCase):
             side_effect=RuntimeError(
                 "audit unavailable"
             )
+        ), self.assertRaisesMessage(
+            RuntimeError,
+            "audit unavailable"
         ):
 
-            with self.assertRaisesMessage(
-                RuntimeError,
-                "audit unavailable"
-            ):
-
-                self.client.post(
-                    reverse("administration"),
-                    {
-                        "op": "create",
-                        "name": "Rollback test"
-                    }
-                )
+            self.client.post(
+                reverse("administration"),
+                {
+                    "op": "create",
+                    "name": "Rollback test"
+                }
+            )
 
         # Business operation must also roll back
         self.assertFalse(

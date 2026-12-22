@@ -3,11 +3,10 @@ from django.db import transaction
 from django.utils import timezone
 
 from accounts.roles import Role, require_role
-from companies.services import require_submission_access
-from .models import Tender, TenderCategory, TenderSubmission
-
-
 from audit.services import record
+from companies.services import require_submission_access
+
+from .models import Tender, TenderCategory, TenderSubmission
 
 
 @transaction.atomic
@@ -160,10 +159,7 @@ def save_draft(
 
 def documents_cleared(draft):
 
-    from documents.access import (
-        registration_ready,
-        submission_ready
-    )
+    from documents.access import registration_ready, submission_ready
 
     return (
         registration_ready(draft.company)

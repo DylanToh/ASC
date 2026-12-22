@@ -5,28 +5,18 @@ import socket
 import subprocess
 import sys
 import time
-
 from tempfile import TemporaryDirectory
 from urllib.request import ProxyHandler, build_opener
 
-from django.test import (
-    TransactionTestCase,
-    override_settings
-)
-
+from django.test import TransactionTestCase, override_settings
 from django.utils import timezone
 
 from audit.models import AuditEvent
-
 from tenders import tests as tender_tests
 from tenders.models import TenderSubmission
 
-from .management.commands.send_notifications import (
-    deliver_one
-)
-
+from .management.commands.send_notifications import deliver_one
 from .models import EmailJob
-
 
 # =========================================
 # Isolated SMTP test configuration

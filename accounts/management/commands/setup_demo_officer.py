@@ -1,18 +1,16 @@
 from getpass import getpass
 
 import pyotp
-
 from django.conf import settings
 from django.contrib.auth.models import Group
-from django.core.management.base import BaseCommand, CommandError
 from django.core.exceptions import ValidationError
+from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
 from accounts.models import StaffDevice, User
 from accounts.roles import Role
 from accounts.staff import cipher
-
 from audit.services import record
 
 

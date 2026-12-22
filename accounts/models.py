@@ -1,12 +1,13 @@
+from time import time
+from typing import ClassVar
+
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.contrib.auth.password_validation import validate_password
-from django.db import models
-from .roles import Role
-
 from django.contrib.auth.signals import user_logged_in
+from django.db import models
 from django.dispatch import receiver
 
-from time import time
+from .roles import Role
 
 
 class UserManager(BaseUserManager):
@@ -65,7 +66,7 @@ class User(AbstractUser):
     email = models.EmailField(unique=True)
 
     USERNAME_FIELD = "email"
-    REQUIRED_FIELDS = []
+    REQUIRED_FIELDS: ClassVar[list] = []
 
     objects = UserManager()
 
@@ -134,7 +135,7 @@ class RoleChangeRequest(models.Model):
     )
 
     class Meta:
-        constraints = [
+        constraints: ClassVar[list] = [
             models.UniqueConstraint(
                 fields=["target", "role"],
                 condition=models.Q(status="pending"),

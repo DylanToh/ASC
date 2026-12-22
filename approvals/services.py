@@ -3,14 +3,12 @@ from django.db import transaction
 
 from accounts.models import User
 from accounts.roles import Role, require_role
+from audit.services import record
 from evaluations.models import Evaluation
 from evaluations.services import _linked, _versions
 from tenders.models import TenderSubmission as Bid
 
-from .models import ApprovalStage, ApprovalDecision
-
-from audit.services import record
-
+from .models import ApprovalDecision, ApprovalStage
 
 Outcome = ApprovalDecision.Outcome
 

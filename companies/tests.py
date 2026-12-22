@@ -5,23 +5,17 @@ from unittest.mock import patch
 
 from django.contrib.auth.models import Group
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TransactionTestCase
+from django.test import TestCase, TransactionTestCase
+from django.urls import reverse
 
-from accounts.models import User
+from accounts.models import StaffDevice, User
 from accounts.roles import Role
 from audit.models import AuditEvent
 from documents.models import DocumentVersion
 from notifications.models import EmailJob
 
-from .models import Company
+from .models import Company, RegistrationReview
 from .views import _register
-
-from django.test import TestCase
-from django.urls import reverse
-
-from accounts.models import StaffDevice
-
-from .models import RegistrationReview
 
 
 class RegistrationTests(TransactionTestCase):
@@ -60,11 +54,9 @@ class RegistrationTests(TransactionTestCase):
                     first,
                     OSError("Simulated failure")
                 ]
-            ):
+            ), self.assertRaises(OSError):
 
-                with self.assertRaises(OSError):
-
-                    _register(data)
+                _register(data)
 
             # Verify that the first file was removed
             self.assertFalse(first.exists())
