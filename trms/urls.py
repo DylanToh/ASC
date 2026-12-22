@@ -26,6 +26,8 @@ from approvals import views as av
 
 from audit import views as audit_views
 
+from accounts import recovery
+
 urlpatterns = [
 
     path("staff/", staff, name="staff"),
@@ -198,6 +200,27 @@ urlpatterns = [
         "administration/audit/",
         audit_views.dashboard,
         name="audit_dashboard"
+    ),
+
+        # Password recovery request
+    path(
+        "recover/",
+        recovery.request_reset,
+        name="reset_request"
+    ),
+
+    # Password recovery completion
+    path(
+        "recover/done/",
+        recovery.done,
+        name="reset_done"
+    ),
+
+    # Password reset confirmation
+    path(
+        "recover/<int:job_id>/",
+        recovery.confirm,
+        name="reset_confirm"
     ),
 
 

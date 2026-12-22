@@ -44,6 +44,19 @@ class EmailJob(models.Model):
         blank=True
     )
 
+    # Account authorization version at recovery request time
+    reset_version = models.PositiveBigIntegerField(
+        null=True,
+        editable=False
+    )
+
+    # Recovery request expiration
+    reset_expires_at = models.DateTimeField(
+        null=True,
+        editable=False
+    )
+
+
     class Meta:
 
         indexes = [

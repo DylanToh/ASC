@@ -16,3 +16,7 @@ EMAIL_BACKEND = (
 
 # Use the isolated test database for audit dashboard tests
 AUDIT_DB_ALIAS = "default"
+
+
+# Isolated password recovery tests
+TRMS_RESET_ORIGIN = "http://127.0.0.1:8000"

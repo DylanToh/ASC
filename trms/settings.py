@@ -262,6 +262,28 @@ SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 SESSION_SAVE_EVERY_REQUEST = True
 
 # Absolute session lifetime
+# Password recovery security
+
+PASSWORD_RESET_TIMEOUT = 15 * 60
+
+
+# Trusted recovery website address
+if DEBUG:
+
+    TRMS_RESET_ORIGIN = "http://127.0.0.1:8000"
+
+else:
+
+    TRMS_RESET_ORIGIN = os.environ.get(
+        "TRMS_RESET_ORIGIN",
+        ""
+    ).rstrip("/")
+
+    if not TRMS_RESET_ORIGIN.startswith("https://"):
+
+        raise ValueError(
+            "A trusted HTTPS recovery origin is required."
+        )
 
 # Company representatives: 8 hours
 TRMS_COMPANY_SESSION_SECONDS = 8 * 60 * 60

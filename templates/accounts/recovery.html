@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% load static %}
+
+{% block title %}Password recovery{% endblock %}
+
+{% block content %}
+
+<section class="panel">
+
+    {% if step == "request" %}
+
+        <h1>Forgot your password?</h1>
+
+        <p>
+            Enter your registered company
+            or staff email.
+        </p>
+
+    {% elif step == "sent" %}
+
+        <h1>Check your email</h1>
+
+        <p>
+            If your account is eligible,
+            you will receive a reset link.
+            It expires 15 minutes after the request.
+        </p>
+
+    {% elif step == "confirm" %}
+
+        <h1>Choose a new password</h1>
+
+        <p>
+            Use 12 to 128 characters.
+            Staff still need their authenticator.
+        </p>
+
+        <noscript>
+            Enable JavaScript and reopen
+            the link from your email.
+        </noscript>
+
+        <script
+            src="{% static 'accounts/recovery.js' %}"
+            defer
+        ></script>
+
+    {% elif step == "invalid" %}
+
+        <h1>Link unavailable</h1>
+
+        <p>
+            The link is invalid, expired
+            or already used.
+        </p>
+
+        <a href="{% url 'reset_request' %}">
+            Request a new link
+        </a>
+
+    {% else %}
+
+        <h1>Password updated</h1>
+
+        <p>
+            Sign in again using your new password.
+        </p>
+
+    {% endif %}
+
+    {% if form %}
+
+        <form method="post">
+
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            {% for field in form.hidden_fields %}
+
+                {{ field }}
+
+            {% endfor %}
+
+            <div class="fields">
+
+                {% for field in form.visible_fields %}
+
+                    <div class="wide">
+
+                        {{ field.label_tag }}
+
+                        {{ field }}
+
+                        {{ field.errors }}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            <button class="primary mt-4">
+
+                {% if step == "request" %}
+
+                    Send reset link
+
+                {% else %}
+
+                    Update password
+
+                {% endif %}
+
+            </button>
+
+        </form>
+
+    {% endif %}
+
+    <p class="register-link">
+
+        <a href="{% url 'login' %}">
+            Company sign in
+        </a>
+
+        &middot;
+
+        <a href="{% url 'staff' %}">
+            Staff sign in
+        </a>
+
+    </p>
+
+</section>
+
+{% endblock %}

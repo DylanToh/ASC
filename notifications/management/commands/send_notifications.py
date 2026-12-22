@@ -10,6 +10,8 @@ from django.utils import timezone
 
 from notifications.models import EmailJob
 
+from accounts.recovery import reset_body, usable
+
 
 
 @transaction.atomic(durable=True)
@@ -38,10 +40,23 @@ def deliver_one():
 
     user = job.recipient
 
-    # Prevent delivery to inactive accounts
-    if not user.is_active:
+    # Prevent expired or outdated recovery emails
+    if (
+        job.reset_version is not None
+        and not usable(job, user)
+    ):
 
         job.status = status.SKIPPED
+
+        job.last_error = (
+            "Recovery request no longer valid"
+        )
+
+    # Prevent delivery to inactive accounts
+    elif not user.is_active:
+
+        job.status = status.SKIPPED
+
         job.last_error = "Inactive account"
 
     else:
@@ -52,13 +67,29 @@ def deliver_one():
 
             validate_email(user.email)
 
-            # Restrict email content
-            message = EmailMessage(
-                subject="TRMS account update",
-                body=(
+            # Generate password recovery email
+            if job.reset_version is not None:
+
+                subject = "Reset your TRMS password"
+
+                body = reset_body(
+                    job,
+                    user
+                )
+
+            else:
+
+                # Preserve restricted business notifications
+                subject = "TRMS account update"
+
+                body = (
                     "An update is available. "
                     "Sign in to TRMS to review it."
-                ),
+                )
+
+            message = EmailMessage(
+                subject=subject,
+                body=body,
                 to=[user.email],
                 headers={
                     "Message-ID": f"<trms-{job.pk}@trms.test>"
