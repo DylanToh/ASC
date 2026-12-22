@@ -174,3 +174,168 @@ class TenderTests(TransactionTestCase):
             EmailJob.objects.count(),
             1
         )
+
+
+    def test_t02_company_isolation(self):
+
+        # Create a draft for the first company
+        url = self.client.post(self.start).url
+
+        self.assertEqual(
+            self.client.get(url).status_code,
+            200
+        )
+
+        # Create a second company representative
+        other = User.objects.create(
+            email="other@example.test"
+        )
+
+        other.groups.add(
+            Group.objects.get(name=Role.COMPANY)
+        )
+
+        # Register another approved company
+        second = Company.objects.create(
+            name="Second Company",
+            ssm_number="T-2",
+            registered_by=other,
+            status="approved"
+        )
+
+        second.representatives.create(
+            user=other
+        )
+
+        self.client.force_login(other)
+
+        # Confirm legitimate access to own company
+        own = reverse(
+            "tender_board",
+            args=[second.pk]
+        )
+
+        self.assertEqual(
+            self.client.get(own).status_code,
+            200
+        )
+
+        # Prevent access to another company's records
+        for page in (
+            reverse(
+                "workspace",
+                args=[self.company.pk]
+            ),
+            reverse(
+                "tender_board",
+                args=[self.company.pk]
+            ),
+            url,
+        ):
+
+            with self.subTest(page=page):
+
+                self.assertEqual(
+                    self.client.get(page).status_code,
+                    403
+                )
+
+        # Prevent unauthorized application creation
+        self.assertEqual(
+            self.client.post(self.start).status_code,
+            403
+        )
+
+        self.assertEqual(
+            TenderSubmission.objects.count(),
+            1
+        )
+
+        draft = TenderSubmission.objects.get()
+
+        self.assertEqual(
+            draft.created_by_id,
+            self.user.pk
+        )
+
+        # Reject mismatched company and application references
+        mixed = reverse(
+            "bid",
+            args=[second.pk, draft.reference]
+        )
+
+        self.assertEqual(
+            self.client.get(mixed).status_code,
+            404
+        )
+
+
+    def test_t04_registration_gate(self):
+
+        # Prevent unapproved companies from applying
+        for status in (
+            "pending",
+            "rejected"
+        ):
+
+            self.company.status = status
+
+            self.company.save()
+
+            self.assertEqual(
+                self.client.post(
+                    self.start
+                ).status_code,
+                403
+            )
+
+            self.assertFalse(
+                TenderSubmission.objects.exists()
+            )
+
+        # Allow an approved company to create a draft
+        self.company.status = "approved"
+
+        self.company.save()
+
+        url = self.client.post(self.start).url
+
+        revision = self.client.get(
+            url
+        ).context["revision"]
+
+        # Simulate withdrawal of company approval
+        self.company.status = "rejected"
+
+        self.company.save()
+
+        # Prevent submission of an existing draft
+        response = self.client.post(
+            url,
+            {
+                "action": "submit",
+                "revision": revision
+            }
+        )
+
+        self.assertEqual(
+            response.status_code,
+            403
+        )
+
+        # Ensure the application remains unsubmitted
+        self.assertIsNone(
+            TenderSubmission.objects.get().submitted_at
+        )
+
+        # Prevent false submission audit events
+        self.assertFalse(
+            AuditEvent.objects.filter(
+                action="bid.submitted"
+            ).exists()
+        )
+
+        # Prevent incorrect email notifications
+        self.assertFalse(
+            EmailJob.objects.exists()
+        )

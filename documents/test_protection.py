@@ -438,3 +438,122 @@ class DocumentTests(BidFixture):
             b"".join(response.streaming_content),
             backup
         )
+
+    def test_t03_scanner_recovery(self):
+
+        self.client.force_login(self.rep)
+
+        # Preserve original test document
+        original = self.file.read_bytes()
+
+        # Prepare temporary quarantine storage
+        quarantine = (
+            self.file.parent.parent / "quarantine"
+        )
+
+        quarantine.mkdir()
+
+        source = quarantine / self.file.name
+
+        self.file.rename(source)
+
+        # Reset document inspection state
+        self.version.status = "pending"
+        self.version.inspected_at = None
+
+        self.version.save()
+
+        # Simulate scanner failure followed by recovery
+        with self.settings(
+            QUARANTINE_DIR=quarantine
+        ), patch(
+            "documents.inspection.scan_bytes",
+            side_effect=["error", "clean"]
+        ) as scan:
+
+            pk = self.version.pk
+
+            # First inspection fails
+            self.assertEqual(
+                inspect_version(pk),
+                "error"
+            )
+
+            # Prevent document download
+            self.assertEqual(
+                self.client.get(self.url).status_code,
+                404
+            )
+
+            self.assertTrue(source.exists())
+
+            self.assertFalse(self.file.exists())
+
+            # Retry after scanner recovery
+            with self.captureOnCommitCallbacks(
+                execute=True
+            ):
+
+                self.assertEqual(
+                    inspect_version(
+                        pk,
+                        retry=True
+                    ),
+                    "clean"
+                )
+
+            # Prevent unnecessary repeated inspection
+            self.assertEqual(
+                inspect_version(
+                    pk,
+                    retry=True
+                ),
+                "clean"
+            )
+
+            self.assertEqual(
+                scan.call_count,
+                2
+            )
+
+        # Verify quarantine cleanup
+        self.assertFalse(source.exists())
+
+        # Verify recovered document integrity
+        self.assertEqual(
+            self.file.read_bytes(),
+            original
+        )
+
+        # Restore authorized document access
+        response = self.client.get(self.url)
+
+        self.assertEqual(
+            response.status_code,
+            200
+        )
+
+        self.assertEqual(
+            b"".join(response.streaming_content),
+            original
+        )
+
+        # Verify inspection and download audit history
+        actions = AuditEvent.objects.filter(
+            resource="documents.documentversion",
+            resource_id=pk
+        ).order_by(
+            "pk"
+        ).values_list(
+            "action",
+            flat=True
+        )
+
+        self.assertEqual(
+            list(actions),
+            [
+                "scan.error",
+                "scan.clean",
+                "download.authorized"
+            ]
+        )
