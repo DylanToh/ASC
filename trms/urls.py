@@ -18,6 +18,8 @@ from companies import portal
 
 from accounts.administration import administration
 
+from tenders import views as tv
+
 urlpatterns = [
 
     path("staff/", staff, name="staff"),
@@ -104,6 +106,42 @@ urlpatterns = [
         "administration/",
         administration,
         name="administration"
+    ),
+
+
+        # Procurement tender management
+    path(
+        "procurement/tenders/",
+        tv.manage,
+        name="manage_tenders"
+    ),
+
+    # Tender publication and cancellation
+    path(
+        "procurement/tenders/<int:pk>/status/",
+        tv.transition,
+        name="tender_status"
+    ),
+
+    # Company tender opportunities
+    path(
+        "companies/<int:pk>/tenders/",
+        tv.board,
+        name="tender_board"
+    ),
+
+    # Create or resume application
+    path(
+        "companies/<int:pk>/tenders/<int:tender_id>/begin/",
+        tv.begin,
+        name="begin_bid"
+    ),
+
+    # Application and submission receipt
+    path(
+        "companies/<int:pk>/bids/<uuid:ref>/",
+        tv.bid_page,
+        name="bid"
     ),
 
 

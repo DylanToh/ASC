@@ -940,3 +940,129 @@ details p {
     }
 
 }
+
+
+/* =========================================
+   Tender management
+   ========================================= */
+
+.tender h2 {
+    border-top: 1px solid var(--border);
+    padding-top: 24px;
+}
+
+.tender article {
+    padding: 26px;
+    margin-bottom: 20px;
+    background: #f7fafc;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+}
+
+.tender article > strong {
+    display: block;
+    font-size: 19px;
+    color: var(--navy);
+    margin-bottom: 12px;
+}
+
+.tender article p {
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 15px;
+}
+
+.tender article form {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+.tender .btn {
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.tender .btn-success {
+    background: var(--teal);
+    border-color: var(--teal);
+}
+
+.tender .btn-success:hover {
+    background: var(--teal-dark);
+    border-color: var(--teal-dark);
+}
+
+
+/* =========================================
+   Tender application forms
+   ========================================= */
+
+.tender .fields select {
+    width: 100%;
+    min-height: 50px;
+    background: white;
+    padding: 12px 14px;
+    font-size: 15px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: var(--text);
+}
+
+.tender .fields select:focus {
+    outline: none;
+    border-color: var(--teal);
+    box-shadow: 0 0 0 4px rgba(8, 127, 120, 0.12);
+}
+
+.tender .fields textarea {
+    min-height: 140px;
+    margin-bottom: 0;
+}
+
+.tender .primary {
+    margin-top: 26px;
+    margin-bottom: 18px;
+}
+
+.tender .entry small {
+    overflow-wrap: anywhere;
+}
+
+.tender .quotation {
+    display: block;
+    margin: 18px 0 26px;
+    padding: 22px;
+    border-radius: 12px;
+    background: #edf9f5;
+    color: #08735d;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.tender dd {
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 650px) {
+
+    .tender article {
+        padding: 18px;
+    }
+
+    .tender article > strong {
+        font-size: 17px;
+    }
+
+    .tender article form button {
+        width: 100%;
+    }
+
+    .tender .quotation {
+        font-size: 23px;
+    }
+
+}

@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Manage tenders{% endblock %}
+
+{% block content %}
+
+<section class="panel procurement tender">
+
+    <a href="{% url 'staff' %}">
+        &larr; Staff workspace
+    </a>
+
+    <h1>Manage tenders</h1>
+
+    {% include "tenders/messages.html" %}
+
+    <h2>Create a tender</h2>
+
+    <p>
+        Enter opening and closing times
+        in Malaysia time (UTC+8).
+    </p>
+
+    <form method="post">
+
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+
+        <div class="fields">
+
+            {% for field in form %}
+
+                <div class="{% if field.name == 'title' or field.name == 'description' %}wide{% endif %}">
+
+                    {{ field.label_tag }}
+
+                    {{ field }}
+
+                    {{ field.errors }}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <button class="primary">
+            Save tender draft
+        </button>
+
+    </form>
+
+    <h2>My tenders</h2>
+
+    {% for t in rows %}
+
+        <article>
+
+            <strong>
+                {{ t.reference }} &middot; {{ t.title }}
+            </strong>
+
+            <p>
+                {{ t.category }}
+                &middot;
+                {{ t.get_status_display }}
+            </p>
+
+            <p>{{ t.description|linebreaksbr }}</p>
+
+            <p>
+                {{ t.opens_at|date:"d M Y H:i" }}
+                to
+                {{ t.closes_at|date:"d M Y H:i" }}
+                MYT
+            </p>
+
+            {% if t.status != "cancelled" %}
+
+                <form
+                    method="post"
+                    action="{% url 'tender_status' t.pk %}"
+                >
+
+                    {% csrf_token %}
+
+                    {% if t.status == "draft" %}
+
+                        <button
+                            class="btn btn-success"
+                            name="status"
+                            value="published"
+                        >
+                            Publish
+                        </button>
+
+                    {% endif %}
+
+                    <button
+                        class="btn btn-outline-danger"
+                        name="status"
+                        value="cancelled"
+                    >
+                        Cancel tender
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+        </article>
+
+    {% empty %}
+
+        <p>No tenders created yet.</p>
+
+    {% endfor %}
+
+</section>
+
+{% endblock %}

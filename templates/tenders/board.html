@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Tender opportunities{% endblock %}
+
+{% block content %}
+
+<section class="panel procurement tender">
+
+    <a href="{% url 'workspace' company.pk %}">
+
+        &larr; {{ company.name }}
+
+    </a>
+
+    <h1>Tender opportunities</h1>
+
+    {% include "tenders/messages.html" %}
+
+    <h2>Open tenders</h2>
+
+    {% for t in rows %}
+
+        <article>
+
+            <strong>
+
+                {{ t.reference }}
+
+                &middot;
+
+                {{ t.title }}
+
+            </strong>
+
+            <p>
+
+                {{ t.category }}
+
+                &middot;
+
+                Closes {{ t.closes_at|date:"d M Y H:i" }} MYT
+
+            </p>
+
+            <p>{{ t.description|linebreaksbr }}</p>
+
+            <form
+                method="post"
+                action="{% url 'begin_bid' company.pk t.pk %}"
+            >
+
+                {% csrf_token %}
+
+                <button class="btn btn-success">
+                    Start or resume draft
+                </button>
+
+            </form>
+
+        </article>
+
+    {% empty %}
+
+        <p>No tenders are open right now.</p>
+
+    {% endfor %}
+
+    <h2>My applications</h2>
+
+    {% for b in bids %}
+
+        <div class="entry">
+
+            <div>
+
+                <strong>
+                    {{ b.tender.title }}
+                </strong>
+
+                <small>
+
+                    {{ b.get_status_display }}
+
+                    &middot;
+
+                    {{ b.reference }}
+
+                </small>
+
+            </div>
+
+            <a href="{% url 'bid' company.pk b.reference %}">
+
+                {% if b.submitted_at %}
+
+                    View receipt
+
+                {% else %}
+
+                    Open draft
+
+                {% endif %}
+
+            </a>
+
+        </div>
+
+    {% empty %}
+
+        <p>
+            You have no applications for this company yet.
+        </p>
+
+    {% endfor %}
+
+</section>
+
+{% endblock %}

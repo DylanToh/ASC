@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+
+{% block title %}Tender application{% endblock %}
+
+{% block content %}
+
+<section class="panel procurement tender">
+
+    <a href="{% url 'tender_board' bid.company_id %}">
+        &larr; Tender opportunities
+    </a>
+
+    <h1>
+
+        {% if bid.submitted_at %}
+
+            Submission receipt
+
+        {% elif review %}
+
+            Review application
+
+        {% else %}
+
+            Tender application
+
+        {% endif %}
+
+    </h1>
+
+    {% include "tenders/messages.html" %}
+
+    <!-- Application information -->
+
+    <dl>
+
+        <dt>Company</dt>
+        <dd>{{ bid.company.name }}</dd>
+
+        <dt>Tender</dt>
+        <dd>{{ bid.tender }}</dd>
+
+        <dt>Closing time</dt>
+
+        <dd>
+            {{ bid.tender.closes_at|date:"d M Y H:i" }} MYT
+        </dd>
+
+        <dt>Application ID</dt>
+        <dd>{{ bid.reference }}</dd>
+
+        <dt>Status</dt>
+        <dd>{{ bid.get_status_display }}</dd>
+
+        {% if bid.submitted_at %}
+
+            <dt>Submitted</dt>
+
+            <dd>
+                {{ bid.submitted_at|date:"d M Y H:i:s" }} MYT
+            </dd>
+
+        {% endif %}
+
+    </dl>
+
+    <!-- Saved document versions -->
+
+    <h2>Saved documents</h2>
+
+    {% for doc, v in files %}
+
+        <div class="entry">
+
+            <div>
+
+                <strong>
+
+                    {{ doc.get_kind_display }}
+
+                    #{{ doc.pk }}
+
+                </strong>
+
+                <small>
+
+                    {{ v.original_name }}
+
+                    &middot;
+
+                    Version {{ v.version }}
+
+                    &middot;
+
+                    {{ v.get_status_display }}
+
+                </small>
+
+            </div>
+
+            {% if v.status == "clean" %}
+
+                <a href="{% url 'download_document' doc.pk %}">
+                    Download
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    {% empty %}
+
+        <p>No files uploaded.</p>
+
+    {% endfor %}
+
+    <!-- Review and receipt information -->
+
+    {% if bid.submitted_at or review or not bid.tender.is_open %}
+
+        <h2>Saved proposal</h2>
+
+        <p>{{ bid.proposal|linebreaksbr }}</p>
+
+        <strong class="quotation">
+
+            RM {{ bid.amount|floatformat:2|default:"—" }}
+
+        </strong>
+
+        {% if not bid.submitted_at %}
+
+            {% if not bid.tender.is_open %}
+
+                <p>This tender is no longer open.</p>
+
+            {% else %}
+
+                <p>
+
+                    <a href="{% url 'bid' bid.company_id bid.reference %}">
+                        Return to editing
+                    </a>
+
+                </p>
+
+                {% if ready %}
+
+                    <form method="post">
+
+                        {% csrf_token %}
+
+                        <input
+                            type="hidden"
+                            name="revision"
+                            value="{{ revision }}"
+                        >
+
+                        <button
+                            name="action"
+                            value="submit"
+                            class="primary"
+                        >
+                            Submit final application
+                        </button>
+
+                    </form>
+
+                {% else %}
+
+                    <div class="alert alert-warning">
+
+                        Check the summary, amount and all
+                        required documents.
+                        Refresh after inspection.
+
+                    </div>
+
+                {% endif %}
+
+            {% endif %}
+
+        {% endif %}
+
+    {% else %}
+
+        <!-- Editable application -->
+
+        <h2>Prepare application</h2>
+
+        <p>
+            Upload a proposal and at least one
+            supporting file. Each file can be up to
+            10 MiB. Use PDF, DOCX, XLSX or PPTX.
+        </p>
+
+        <form
+            method="post"
+            enctype="multipart/form-data"
+        >
+
+            {% csrf_token %}
+
+            <input
+                type="hidden"
+                name="revision"
+                value="{{ revision }}"
+            >
+
+            <div class="fields">
+
+                {% for field in form %}
+
+                    <div class="{% if field.name == 'proposal' or field.name == 'amount' %}wide{% endif %}">
+
+                        {{ field.label_tag }}
+
+                        {{ field }}
+
+                        {{ field.errors }}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            <button
+                name="action"
+                value="save"
+                class="primary"
+            >
+                Save draft and upload selected files
+            </button>
+
+        </form>
+
+        <p>
+            Save changes before reviewing.
+            Leave files blank to keep the current versions.
+        </p>
+
+        <a href="?review=1">
+            Review saved application &rarr;
+        </a>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}
