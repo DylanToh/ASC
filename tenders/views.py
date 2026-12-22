@@ -24,6 +24,8 @@ from . import services
 from .forms import BidForm, TenderForm
 from .models import Tender, TenderCategory, TenderSubmission as Bid
 
+from django.views.decorators.debug import sensitive_post_parameters
+
 
 def procurement(request):
 
@@ -394,6 +396,7 @@ def process(request, pk, ref):
 
 @never_cache
 @require_http_methods(["GET", "POST"])
+@sensitive_post_parameters()
 def bid_page(request, pk, ref):
 
     if request.method == "POST":

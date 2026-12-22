@@ -4,9 +4,17 @@ import re
 
 from io import BytesIO
 from pathlib import PureWindowsPath
-from zipfile import BadZipFile, ZipFile
+
+from zipfile import (
+    BadZipFile,
+    ZipFile,
+    ZIP_STORED,
+    ZIP_DEFLATED
+)
 
 from django.core.exceptions import ValidationError
+
+import zlib
 
 
 # Maximum upload size: 10 MiB
@@ -22,48 +30,84 @@ OFFICE_PARTS = {
 
 def check_office(data, extension):
 
+    # Verify Office package signature
     if not data.startswith(b"PK\x03\x04"):
         raise ValidationError(
             "Invalid Office file signature."
         )
 
     try:
+
         with ZipFile(BytesIO(data)) as archive:
 
             entries = archive.infolist()
-            names = set(archive.namelist())
 
+            # Restrict archive size and entry count
+            if (
+                len(entries) > 1000
+                or sum(
+                    e.file_size for e in entries
+                ) > 50 * 1024**2
+            ):
+                raise ValidationError(
+                    "Office package exceeds inspection limits."
+                )
+
+            seen = set()
+
+            for entry in entries:
+
+                name = entry.orig_filename
+
+                key = name.removesuffix("/").casefold()
+
+                # Reject unsafe or ambiguous archive entries
+                if (
+                    name != entry.filename
+                    or "\\" in name
+                    or ":" in name
+                    or any(
+                        p in ("", ".", "..")
+                        for p in key.split("/")
+                    )
+                    or key in seen
+                    or key.endswith("vbaproject.bin")
+                    or entry.flag_bits & 1
+                    or entry.compress_type not in (
+                        ZIP_STORED,
+                        ZIP_DEFLATED
+                    )
+                ):
+                    raise ValidationError(
+                        "Unsupported Office package entry."
+                    )
+
+                seen.add(key)
+
+            # Verify required Office components
             required = {
                 "[Content_Types].xml",
                 "_rels/.rels",
                 OFFICE_PARTS[extension]
             }
 
-            if not required <= names or len(names) != len(entries):
-                raise ValidationError(
-                    "Invalid or mismatched Office document."
-                )
-
-            # Restrict archive processing
+            # Verify archive structure and CRC integrity
             if (
-                len(entries) > 1000
-                or sum(e.file_size for e in entries) > 50 * 1024**2
+                not required.issubset(archive.namelist())
+                or archive.testzip() is not None
             ):
                 raise ValidationError(
-                    "Office package exceeds inspection limits."
+                    "Invalid or damaged Office document."
                 )
 
-            for entry in entries:
+    except (
+        BadZipFile,
+        ValueError,
+        OSError,
+        RuntimeError,
+        zlib.error
+    ) as exc:
 
-                if (
-                    entry.flag_bits & 1
-                    or entry.filename.lower().endswith("vbaproject.bin")
-                ):
-                    raise ValidationError(
-                        "Encrypted files and VBA macros are unsupported."
-                    )
-
-    except (BadZipFile, ValueError, OSError) as exc:
         raise ValidationError(
             "Unreadable Office file."
         ) from exc
