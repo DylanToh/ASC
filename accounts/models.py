@@ -6,6 +6,8 @@ from .roles import Role
 from django.contrib.auth.signals import user_logged_in
 from django.dispatch import receiver
 
+from time import time
+
 
 class UserManager(BaseUserManager):
 
@@ -187,6 +189,16 @@ def remember_access_version(
     user,
     **kwargs
 ):
+
+    if request is not None:
+
+        # Record the original authentication time
+        request.session["signed_in_at"] = int(time())
+
+        # Bind the session to the current access version
+        request.session["access_version"] = (
+            user.access_version
+        )
 
     if request is not None:
 

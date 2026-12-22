@@ -21,12 +21,13 @@ from .roles import Role
 
 def staff_roles(user):
 
-    # Reject inactive and unrestricted superuser accounts
+    # Reject inactive or unrestricted superuser accounts
     if (
         not user.is_authenticated
         or not user.is_active
         or user.is_superuser
     ):
+
         return []
 
     roles = sorted(
@@ -36,9 +37,17 @@ def staff_roles(user):
         )
     )
 
-    allowed = set(Role.values) - {Role.COMPANY}
+    # Only internal business roles are permitted
+    allowed = set(
+        Role.values
+    ) - {Role.COMPANY}
 
-    return roles if set(roles) <= allowed else []
+    # Enforce a single authorized staff role
+    return (
+        roles
+        if len(roles) == 1 and roles[0] in allowed
+        else []
+    )
 
 
 def cipher():

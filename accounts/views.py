@@ -2,7 +2,7 @@ from django.contrib.auth import SESSION_KEY, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.views import LoginView
-from django.core.cache import cache
+
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Q
@@ -16,7 +16,10 @@ from companies.models import Company
 from .roles import Role
 
 from .models import StaffDevice
-from .staff import staff_roles
+from .staff import limited, staff_roles
+
+from time import time
+from django.conf import settings
 
 
 def company_only(user):
@@ -36,38 +39,55 @@ def portal_session(get_response):
 
     def middleware(request):
 
-        if SESSION_KEY in request.session:
+        session = request.session
+
+        if SESSION_KEY in session:
 
             user = request.user
 
-            roles = request.session.get(
-                "staff_roles"
+            roles = session.get("staff_roles")
+
+            started = session.get("signed_in_at")
+
+            version = session.get("access_version")
+
+            # Select the appropriate absolute lifetime
+            limit = (
+                settings.TRMS_COMPANY_SESSION_SECONDS
+                if roles is None
+                else settings.TRMS_STAFF_SESSION_SECONDS
+            )
+
+            # Validate account status, session age
+            # and current authorization version
+            valid = (
+                user.is_authenticated
+                and user.is_active
+                and type(started) is int
+                and 0 <= int(time()) - started < limit
+                and type(version) is int
+                and version == user.access_version
             )
 
             # Validate company representative session
-            if roles is None:
+            if valid and roles is None:
 
                 valid = company_only(user)
 
-            # Validate internal staff session
-            else:
+            # Validate staff session
+            elif valid:
 
                 valid = (
-                    bool(roles)
+                    isinstance(roles, list)
+                    and len(roles) == 1
                     and roles == staff_roles(user)
                     and StaffDevice.objects.filter(
                         user=user
                     ).exists()
                 )
 
-            # Reject invalid or outdated sessions
-            if (
-                not valid
-                or request.session.get(
-                    "access_version",
-                    0
-                ) != user.access_version
-            ):
+            # Terminate expired or revoked sessions
+            if not valid:
 
                 logout(request)
 
@@ -102,16 +122,15 @@ class CompanyLogin(LoginView):
 
     def post(self, request, *args, **kwargs):
 
-        # Local login attempt restriction
+        # Restrict repeated company login attempts
         key = "signin:" + request.META.get(
             "REMOTE_ADDR",
             "unknown"
         )
 
-        if (
-            not cache.add(key, 1, timeout=60)
-            and cache.incr(key) > 10
-        ):
+        # Maximum ten login requests per minute
+        if limited(key, 10):
+
             return render(
                 request,
                 self.template_name,
@@ -119,7 +138,11 @@ class CompanyLogin(LoginView):
                 status=429
             )
 
-        return super().post(request, *args, **kwargs)
+        return super().post(
+            request,
+            *args,
+            **kwargs
+        )
 
     @transaction.atomic
     def form_valid(self, form):

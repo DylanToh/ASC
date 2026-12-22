@@ -139,6 +139,10 @@ AUTH_PASSWORD_VALIDATORS = [
     },
     {
         'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
+
+        'OPTIONS': {
+            'min_length': 12,
+        },
     },
     {
         'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
@@ -256,6 +260,14 @@ SESSION_COOKIE_AGE = 1800
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 
 SESSION_SAVE_EVERY_REQUEST = True
+
+# Absolute session lifetime
+
+# Company representatives: 8 hours
+TRMS_COMPANY_SESSION_SECONDS = 8 * 60 * 60
+
+# Internal staff: 4 hours
+TRMS_STAFF_SESSION_SECONDS = 4 * 60 * 60
 
 
 # CSRF protection
