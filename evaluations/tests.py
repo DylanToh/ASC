@@ -176,7 +176,7 @@ class BidFixture(TestCase):
             "revision": 0,
             "technical": 85,
             "financial": 78,
-        }        
+        }
         self.login_as(self.buyer)
 
 
