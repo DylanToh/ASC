@@ -1,0 +1,332 @@
+{% extends "base.html" %}
+
+{% block title %}Administration{% endblock %}
+
+{% block content %}
+
+<section class="panel procurement administration">
+
+    <a href="{% url 'staff' %}">
+        &larr; Staff workspace
+    </a>
+
+    <h1>System administration</h1>
+
+    <p>Signed in as {{ user.email }}</p>
+
+    {% for message in messages %}
+
+        <div
+            class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %}"
+            role="status"
+        >
+            {{ message }}
+        </div>
+
+    {% endfor %}
+
+    <!-- Dashboard statistics -->
+
+    <div class="metrics">
+
+        <div>
+            Pending decisions
+
+            <strong>
+                {{ pending|length }}
+            </strong>
+        </div>
+
+        <div>
+            User accounts
+
+            <strong>
+                {{ page.paginator.count }}
+            </strong>
+        </div>
+
+        <div>
+            Tender categories
+
+            <strong>
+                {{ categories|length }}
+            </strong>
+        </div>
+
+    </div>
+
+    <!-- User directory -->
+
+    <h2>Account directory</h2>
+
+    {% for account in page %}
+
+        <div class="entry">
+
+            <div>
+
+                <strong>{{ account.email }}</strong>
+
+                <small>
+
+                    {{ account.groups.all|join:", "|default:"No role assigned" }}
+
+                </small>
+
+            </div>
+
+            <span class="status {% if account.is_active %}active{% else %}inactive{% endif %}">
+
+                {% if account.is_active %}
+                    Active
+                {% else %}
+                    Disabled
+                {% endif %}
+
+            </span>
+
+        </div>
+
+    {% endfor %}
+
+    {% if page.has_other_pages %}
+
+        <nav class="entry">
+
+            {% if page.has_previous %}
+
+                <a href="?page={{ page.previous_page_number }}">
+                    Previous
+                </a>
+
+            {% endif %}
+
+            Page {{ page.number }}
+            of {{ page.paginator.num_pages }}
+
+            {% if page.has_next %}
+
+                <a href="?page={{ page.next_page_number }}">
+                    Next
+                </a>
+
+            {% endif %}
+
+        </nav>
+
+    {% endif %}
+
+    <!-- Access change form -->
+
+    <h2>Request an access change</h2>
+
+    <p>
+        For account status changes, select the current role.
+        A second administrator must review your request.
+    </p>
+
+    <form method="post">
+
+        {% csrf_token %}
+
+        <input type="hidden" name="op" value="request">
+
+        <div class="fields">
+
+            {% for field in form %}
+
+                <div>
+
+                    {{ field.label_tag }}
+
+                    {{ field }}
+
+                    {{ field.errors }}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <button class="primary">
+            Submit for review
+        </button>
+
+    </form>
+
+    <!-- Pending access changes -->
+
+    <h2>Pending decisions</h2>
+
+    {% for item in pending %}
+
+        <div class="entry">
+
+            <div>
+
+                <strong>
+
+                    {{ item.get_action_display }}
+
+                    &middot;
+
+                    {{ item.role }}
+
+                </strong>
+
+                {{ item.target.email }}
+
+                <small>
+                    Requested by {{ item.requester.email }}
+                </small>
+
+                <small>
+                    {{ item.reason }}
+                </small>
+
+            </div>
+
+            {% if item.requester_id != user.pk and item.target_id != user.pk %}
+
+                <form method="post">
+
+                    {% csrf_token %}
+
+                    <input
+                        type="hidden"
+                        name="op"
+                        value="review"
+                    >
+
+                    <input
+                        type="hidden"
+                        name="id"
+                        value="{{ item.pk }}"
+                    >
+
+                    <button
+                        name="decision"
+                        value="approved"
+                        class="btn btn-success"
+                    >
+                        Approve
+                    </button>
+
+                    <button
+                        name="decision"
+                        value="rejected"
+                        class="btn btn-outline-danger"
+                    >
+                        Reject
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <span class="status waiting">
+
+                    Independent review required
+
+                </span>
+
+            {% endif %}
+
+        </div>
+
+    {% empty %}
+
+        <p>No pending decisions.</p>
+
+    {% endfor %}
+
+    <!-- Tender category management -->
+
+    <h2>Tender categories</h2>
+
+    <form method="post" class="entry">
+
+        {% csrf_token %}
+
+        <div>
+
+            <label for="category">
+                New category
+            </label>
+
+            <input
+                id="category"
+                name="name"
+                class="form-control"
+                maxlength="100"
+                required
+            >
+
+        </div>
+
+        <button
+            name="op"
+            value="create"
+            class="btn btn-success"
+        >
+            Add category
+        </button>
+
+    </form>
+
+    {% for category in categories %}
+
+        <div class="entry">
+
+            <div>
+
+                {{ category.name }}
+
+                <small>
+                    {{ category.is_active|yesno:"Active,Disabled" }}
+                </small>
+
+            </div>
+
+            <form method="post">
+
+                {% csrf_token %}
+
+                <input
+                    type="hidden"
+                    name="id"
+                    value="{{ category.pk }}"
+                >
+
+                {% if category.is_active %}
+
+                    <button
+                        name="op"
+                        value="disable"
+                        class="btn btn-outline-danger"
+                    >
+                        Disable
+                    </button>
+
+                {% else %}
+
+                    <button
+                        name="op"
+                        value="enable"
+                        class="btn btn-outline-success"
+                    >
+                        Enable
+                    </button>
+
+                {% endif %}
+
+            </form>
+
+        </div>
+
+    {% endfor %}
+
+</section>
+
+{% endblock %}

@@ -70,7 +70,8 @@ GRANT UPDATE (
     first_name,
     last_name,
     email,
-    is_active
+    is_active,
+    access_version
 )
 ON accounts_user
 TO trms_app;

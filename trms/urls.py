@@ -16,6 +16,8 @@ from companies import reviews
 
 from companies import portal
 
+from accounts.administration import administration
+
 urlpatterns = [
 
     path("staff/", staff, name="staff"),
@@ -95,6 +97,13 @@ urlpatterns = [
         "procurement/access/",
         portal.access_reviews,
         name="access_reviews"
+    ),
+
+        # System administration
+    path(
+        "administration/",
+        administration,
+        name="administration"
     ),
 
 

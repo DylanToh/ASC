@@ -60,8 +60,14 @@ def portal_session(get_response):
                     ).exists()
                 )
 
-            # Terminate invalid sessions
-            if not valid:
+            # Reject invalid or outdated sessions
+            if (
+                not valid
+                or request.session.get(
+                    "access_version",
+                    0
+                ) != user.access_version
+            ):
 
                 logout(request)
 

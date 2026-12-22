@@ -39,6 +39,17 @@
 
     {% endif %}
 
+    {% if "System Administrator" in roles %}
+
+    <a
+        href="{% url 'administration' %}"
+        class="primary d-block text-center text-white text-decoration-none mt-4"
+    >
+        System administration &rarr;
+    </a>
+
+{% endif %}
+
     {% else %}
 
         <h1>Staff sign in</h1>

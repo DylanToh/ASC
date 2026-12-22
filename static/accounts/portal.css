@@ -850,3 +850,93 @@ details p {
     }
 
 }
+
+
+
+/* =========================================
+   System administration
+   ========================================= */
+
+.administration h2 {
+    border-top: 1px solid var(--border);
+    padding-top: 25px;
+}
+
+.administration .fields select {
+    width: 100%;
+    min-height: 50px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: white;
+    color: var(--text);
+    font-size: 15px;
+}
+
+.administration .fields select:focus {
+    outline: none;
+    border-color: var(--teal);
+    box-shadow: 0 0 0 4px rgba(8, 127, 120, 0.12);
+}
+
+.administration .status {
+    display: inline-block;
+    padding: 7px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.administration .status.active {
+    background: #e4f5ed;
+    color: #08735d;
+}
+
+.administration .status.inactive {
+    background: #fdeaea;
+    color: #a53434;
+}
+
+.administration .status.waiting {
+    background: #fff3d8;
+    color: #885a0b;
+}
+
+.administration .metrics > div:nth-child(3) {
+    background: #eef5fc;
+    border-color: #d4e4f5;
+}
+
+.administration .metrics > div:nth-child(3) strong {
+    color: #285f98;
+}
+
+.administration .entry .form-control {
+    margin-bottom: 0;
+}
+
+.administration .entry > div {
+    overflow-wrap: anywhere;
+}
+
+.administration .btn-success {
+    background: var(--teal);
+    border-color: var(--teal);
+}
+
+.administration .btn-success:hover {
+    background: var(--teal-dark);
+    border-color: var(--teal-dark);
+}
+
+@media (max-width: 650px) {
+
+    .administration .status {
+        font-size: 12px;
+    }
+
+    .administration .entry > div {
+        width: 100%;
+    }
+
+}

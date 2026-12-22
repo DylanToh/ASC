@@ -3,6 +3,9 @@ from django.contrib.auth.password_validation import validate_password
 from django.db import models
 from .roles import Role
 
+from django.contrib.auth.signals import user_logged_in
+from django.dispatch import receiver
+
 
 class UserManager(BaseUserManager):
 
@@ -54,6 +57,9 @@ class UserManager(BaseUserManager):
 
 class User(AbstractUser):
     username = None
+    access_version = models.PositiveBigIntegerField(
+        default=0
+    )
     email = models.EmailField(unique=True)
 
     USERNAME_FIELD = "email"
@@ -69,8 +75,11 @@ class User(AbstractUser):
 class RoleChangeRequest(models.Model):
 
     class Action(models.TextChoices):
+
         GRANT = "grant", "Grant"
         REVOKE = "revoke", "Revoke"
+        DISABLE = "disable", "Disable account"
+        ENABLE = "enable", "Enable account"
 
     class Status(models.TextChoices):
         PENDING = "pending", "Pending"
@@ -103,7 +112,7 @@ class RoleChangeRequest(models.Model):
     )
 
     action = models.CharField(
-        max_length=6,
+        max_length=7,
         choices=Action.choices
     )
 
@@ -170,3 +179,17 @@ class StaffDevice(models.Model):
     last_step = models.BigIntegerField(
         default=-1
     )
+
+@receiver(user_logged_in)
+def remember_access_version(
+    sender,
+    request,
+    user,
+    **kwargs
+):
+
+    if request is not None:
+
+        request.session["access_version"] = (
+            user.access_version
+        )

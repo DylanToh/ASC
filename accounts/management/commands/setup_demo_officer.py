@@ -18,11 +18,29 @@ from audit.services import record
 
 class Command(BaseCommand):
 
-    help = "Enroll one local demonstration procurement officer."
+    help = "Enroll a local TRMS demo account with MFA."
+
+    def add_arguments(self, parser):
+
+        parser.add_argument(
+            "--account",
+            default="procurement",
+            choices=[
+                "procurement",
+                "admin1",
+                "admin2",
+                "evaluator",
+                "committee1",
+                "committee2",
+                "committee3"
+            ]
+        )
 
     def handle(self, *args, **options):
 
-        email = "procurement@example.test"
+        account = options["account"]
+
+        email = f"{account}@example.test"
 
         if (
             not settings.DEBUG
@@ -88,12 +106,20 @@ class Command(BaseCommand):
                     " ".join(exc.messages)
                 ) from exc
 
-            # Assign Procurement Officer role
-            user.groups.add(
-                Group.objects.get(
-                    name=Role.PROCUREMENT
+            # Initial development account provisioning
+            role = {
+                "procurement": Role.PROCUREMENT,
+                "admin1": Role.ADMIN,
+                "admin2": Role.ADMIN,
+            }.get(account)
+
+            if role:
+
+                user.groups.add(
+                    Group.objects.get(
+                        name=role
+                    )
                 )
-            )
 
             # Encrypt and store the MFA secret
             StaffDevice.objects.create(

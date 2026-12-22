@@ -10,19 +10,74 @@ from audit.services import record
 
 
 def check_change(target, role, action):
-    if role not in Role.values or action not in Change.Action.values:
-        raise ValidationError("Invalid role or action.")
 
-    granting = action == Change.Action.GRANT
+    if (
+        role not in Role.values
+        or action not in Change.Action.values
+    ):
 
-    if granting and not target.is_active:
         raise ValidationError(
-            "Cannot grant a role to an inactive user."
+            "Invalid role or action."
         )
 
-    if target.groups.filter(name=role).exists() == granting:
+    # Protect unrestricted Django administration accounts
+    if target.is_superuser or target.is_staff:
+
+        raise PermissionDenied
+
+    current = set(
+        target.groups.values_list(
+            "name",
+            flat=True
+        )
+    )
+
+    # Account suspension and reactivation
+    if action in (
+        Change.Action.DISABLE,
+        Change.Action.ENABLE
+    ):
+
+        if current != {role}:
+
+            raise ValidationError(
+                "Select the account's current role."
+            )
+
+        if target.is_active == (
+            action == Change.Action.ENABLE
+        ):
+
+            raise ValidationError(
+                "Account status has already changed."
+            )
+
+        return
+
+    # Company membership follows its own workflow
+    if role == Role.COMPANY or Role.COMPANY in current:
+
         raise ValidationError(
-            "This change is no longer needed."
+            "Company membership uses the company portal."
+        )
+
+    # Require existing MFA enrollment for staff roles
+    if action == Change.Action.GRANT:
+
+        if (
+            current
+            or not target.is_active
+            or not hasattr(target, "staffdevice")
+        ):
+
+            raise ValidationError(
+                "Select an active, MFA-enrolled user with no role."
+            )
+
+    elif role not in current:
+
+        raise ValidationError(
+            "The user does not hold this role."
         )
 
 
@@ -101,12 +156,38 @@ def review_change(actor, change_id, decision):
 
         check_change(target, change.role, change.action)
 
-        group = Group.objects.get(name=change.role)
-
+        # Apply independently approved changes
         if change.action == Change.Action.GRANT:
-            target.groups.add(group)
+
+            target.groups.add(
+                Group.objects.get(
+                    name=change.role
+                )
+            )
+
+        elif change.action == Change.Action.REVOKE:
+
+            target.groups.remove(
+                Group.objects.get(
+                    name=change.role
+                )
+            )
+
         else:
-            target.groups.remove(group)
+
+            target.is_active = (
+                change.action == Change.Action.ENABLE
+            )
+
+        # Invalidate previous authenticated sessions
+        target.access_version += 1
+
+        target.save(
+            update_fields=[
+                "access_version",
+                "is_active"
+            ]
+        )
 
     change.status = decision
     change.reviewer = actor
