@@ -294,3 +294,104 @@ class AuditTests(TestCase):
             ),
             "approval.3.approve"
         )
+
+
+    def test_t08_retry_limit(self):
+
+        job = EmailJob.objects.get()
+
+        # Simulate a persistent SMTP outage
+        with patch(
+            "django.core.mail.EmailMessage.send",
+            side_effect=OSError("SMTP offline")
+        ) as send:
+
+            for attempt in range(1, 6):
+
+                now = timezone.now()
+
+                # Simulate arrival of the next retry time
+                job.next_attempt = now
+
+                job.save(
+                    update_fields=["next_attempt"]
+                )
+
+                with patch(
+                    "notifications.management.commands."
+                    "send_notifications.timezone.now",
+                    return_value=now
+                ):
+
+                    result = deliver_one()
+
+                    # Preserve the original notification job
+                    self.assertEqual(
+                        result.pk,
+                        job.pk
+                    )
+
+                    self.assertEqual(
+                        result.attempts,
+                        attempt
+                    )
+
+                    self.assertEqual(
+                        result.last_error,
+                        "OSError"
+                    )
+
+                    if attempt < 5:
+
+                        # Verify exponential retry intervals
+                        self.assertEqual(
+                            result.status,
+                            "pending"
+                        )
+
+                        delay = timedelta(
+                            minutes=2 ** (attempt - 1)
+                        )
+
+                        self.assertEqual(
+                            result.next_attempt,
+                            now + delay
+                        )
+
+                    else:
+
+                        # Stop after maximum attempts
+                        self.assertEqual(
+                            result.status,
+                            "failed"
+                        )
+
+                        self.assertIsNone(
+                            result.sent_at
+                        )
+
+                    # Prevent immediate repeated attempts
+                    self.assertIsNone(
+                        deliver_one()
+                    )
+
+            self.assertEqual(
+                send.call_count,
+                5
+            )
+
+        # Verify database consistency
+        self.assertEqual(
+            EmailJob.objects.count(),
+            1
+        )
+
+        self.assertEqual(
+            AuditEvent.objects.count(),
+            1
+        )
+
+        self.assertEqual(
+            len(mail.outbox),
+            0
+        )
