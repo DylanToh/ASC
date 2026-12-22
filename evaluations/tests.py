@@ -26,7 +26,7 @@ from tenders.models import (
 from .models import Evaluation
 
 
-class EvaluationTests(TestCase):
+class BidFixture(TestCase):
 
     def staff(self, email, role):
 
@@ -184,6 +184,9 @@ class EvaluationTests(TestCase):
         )
 
         self.login_as(self.buyer)
+
+
+class EvaluationTests(BidFixture):
 
     def test_deadline_and_conflict(self):
 

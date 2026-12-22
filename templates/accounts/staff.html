@@ -66,6 +66,34 @@
 
     {% endif %}
 
+    {% if roles|length == 1 %}
+
+        {% if roles.0 == "Procurement Officer" or roles.0 == "Approval Committee" %}
+
+            <a
+                href="{% url 'approval_queue' %}"
+                class="primary d-block text-center text-white text-decoration-none mt-3"
+            >
+
+                {% if roles.0 == "Procurement Officer" %}
+
+                    Assign approval panels
+
+                {% else %}
+
+                    My approvals
+
+                {% endif %}
+
+                &rarr;
+
+            </a>
+
+        {% endif %}
+
+    {% endif %}
+
+
     {% if "System Administrator" in roles %}
 
     <a

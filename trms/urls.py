@@ -22,6 +22,8 @@ from tenders import views as tv
 
 from evaluations import views as ev
 
+from approvals import views as av
+
 urlpatterns = [
 
     path("staff/", staff, name="staff"),
@@ -165,6 +167,27 @@ urlpatterns = [
         "evaluations/<uuid:reference>/",
         ev.assess,
         name="assess"
+    ),
+
+        # Approval dashboard
+    path(
+        "approvals/",
+        av.queue,
+        name="approval_queue"
+    ),
+
+    # Three-level committee assignment
+    path(
+        "approvals/<uuid:reference>/panel/",
+        av.panel,
+        name="assign_panel"
+    ),
+
+    # Committee approval decision
+    path(
+        "approvals/<uuid:reference>/review/",
+        av.review,
+        name="approval_review"
     ),
 
 

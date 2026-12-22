@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Tender approvals{% endblock %}
+
+{% block content %}
+
+<section class="panel procurement tender">
+
+    <a href="{% url 'staff' %}">
+        &larr; Staff workspace
+    </a>
+
+    <h1>
+
+        {% if buying %}
+
+            Assign approval panels
+
+        {% else %}
+
+            My approvals
+
+        {% endif %}
+
+    </h1>
+
+    {% include "tenders/messages.html" %}
+
+    {% for case in rows %}
+
+        {% with bid=case.submission %}
+
+        <article>
+
+            <strong>
+                {{ bid.tender }}
+            </strong>
+
+            <p>
+
+                {{ bid.company.name }}
+
+                &middot;
+
+                {{ bid.reference }}
+
+            </p>
+
+            <p>
+
+                Evaluated
+                {{ case.finalized_at|date:"d M Y H:i" }}
+                MYT
+
+            </p>
+
+            {% if buying %}
+
+                <a href="{% url 'assign_panel' bid.reference %}">
+                    Choose panel &rarr;
+                </a>
+
+            {% else %}
+
+                <a href="{% url 'approval_review' bid.reference %}">
+                    Review application &rarr;
+                </a>
+
+            {% endif %}
+
+        </article>
+
+        {% endwith %}
+
+    {% empty %}
+
+        <p>
+            No applications waiting for your action.
+        </p>
+
+    {% endfor %}
+
+</section>
+
+{% endblock %}
