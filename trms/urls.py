@@ -24,6 +24,8 @@ from evaluations import views as ev
 
 from approvals import views as av
 
+from audit import views as audit_views
+
 urlpatterns = [
 
     path("staff/", staff, name="staff"),
@@ -188,6 +190,14 @@ urlpatterns = [
         "approvals/<uuid:reference>/review/",
         av.review,
         name="approval_review"
+    ),
+
+
+        # Restricted administrative audit dashboard
+    path(
+        "administration/audit/",
+        audit_views.dashboard,
+        name="audit_dashboard"
     ),
 
 

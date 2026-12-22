@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+
+{% block title %}Audit and notifications{% endblock %}
+
+{% block content %}
+
+<section class="panel procurement tender">
+
+    <a href="{% url 'administration' %}">
+        &larr; System administration
+    </a>
+
+    <h1>Audit and notifications</h1>
+
+    <p>
+        Newest events first.
+        Times are shown in MYT.
+    </p>
+
+    <!-- Audit search filters -->
+
+    <form method="get">
+
+        <div class="fields">
+
+            {% for field in form %}
+
+                <div>
+
+                    {{ field.label_tag }}
+
+                    {{ field }}
+
+                    {{ field.errors }}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <button class="btn btn-success my-3">
+            Apply filters
+        </button>
+
+        <a
+            class="ms-3"
+            href="{% url 'audit_dashboard' %}"
+        >
+            Clear filters
+        </a>
+
+    </form>
+
+    {% if form.is_valid %}
+
+        <!-- Email delivery statistics -->
+
+        <h2>Matching email jobs</h2>
+
+        <div class="metrics">
+
+            <div>
+
+                Pending
+
+                <strong>
+                    {{ counts.pending }}
+                </strong>
+
+            </div>
+
+            <div>
+
+                Sent
+
+                <strong>
+                    {{ counts.sent }}
+                </strong>
+
+            </div>
+
+            <div>
+
+                Failed
+
+                <strong>
+                    {{ counts.failed }}
+                </strong>
+
+            </div>
+
+        </div>
+
+        <p>
+            Skipped jobs &middot; {{ counts.skipped }}
+        </p>
+
+        <!-- Activity history -->
+
+        <h2>
+            Activity history ({{ page.paginator.count }})
+        </h2>
+
+        {% for e in page %}
+
+            <article>
+
+                <strong>
+
+                    #{{ e.id }}
+
+                    &middot;
+
+                    {{ e.action }}
+
+                </strong>
+
+                <p>
+
+                    {{ e.created_at|date:"d M Y H:i:s" }}
+                    MYT
+
+                    &middot;
+
+                    {% if e.actor_id %}
+
+                        User #{{ e.actor_id }}
+
+                    {% else %}
+
+                        System
+
+                    {% endif %}
+
+                    &middot;
+
+                    {{ e.resource }}
+
+                    #{{ e.resource_id }}
+
+                </p>
+
+                <!-- Associated email job -->
+
+                {% if e.emailjob__id %}
+
+                    <b>
+
+                        Job #{{ e.emailjob__id }}
+
+                        &middot;
+
+                        {{ e.emailjob__status|capfirst }}
+
+                    </b>
+
+                    <p>
+
+                        Recipient #{{ e.emailjob__recipient_id }}
+
+                        &middot;
+
+                        Attempts {{ e.emailjob__attempts }}
+
+                        {% if e.emailjob__sent_at %}
+
+                            &middot;
+
+                            Sent
+                            {{ e.emailjob__sent_at|date:"d M Y H:i:s" }}
+
+                        {% elif e.emailjob__status == "pending" %}
+
+                            &middot;
+
+                            Due
+                            {{ e.emailjob__next_attempt|date:"d M Y H:i:s" }}
+
+                        {% endif %}
+
+                    </p>
+
+                {% endif %}
+
+            </article>
+
+        {% empty %}
+
+            <p>No matching events.</p>
+
+        {% endfor %}
+
+        <!-- Pagination -->
+
+        {% if page.has_other_pages %}
+
+            <nav class="entry" aria-label="Audit pages">
+
+                {% if page.has_previous %}
+
+                    <a href="{% querystring page=page.previous_page_number %}">
+                        Previous
+                    </a>
+
+                {% endif %}
+
+                <span>
+
+                    Page {{ page.number }}
+
+                    of {{ page.paginator.num_pages }}
+
+                </span>
+
+                {% if page.has_next %}
+
+                    <a href="{% querystring page=page.next_page_number %}">
+                        Next
+                    </a>
+
+                {% endif %}
+
+            </nav>
+
+        {% endif %}
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

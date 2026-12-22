@@ -12,6 +12,27 @@
 
     <h1>System administration</h1>
 
+        <div class="entry">
+
+        <div>
+
+            <strong>
+                Audit and notifications
+            </strong>
+
+            <small>
+                Review system activity and
+                notification delivery records.
+            </small>
+
+        </div>
+
+        <a href="{% url 'audit_dashboard' %}">
+            View records &rarr;
+        </a>
+
+    </div>
+
     <p>Signed in as {{ user.email }}</p>
 
     {% for message in messages %}

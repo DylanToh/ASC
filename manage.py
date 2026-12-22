@@ -22,7 +22,19 @@ def main():
         os.environ["DB_PASSWORD"] = getpass(
             "Enter migration database password: "
         )
-        
+
+        # Supply audit credentials only to the web server
+    if (
+        len(sys.argv) > 1
+        and sys.argv[1] == "runserver"
+        and "TRMS_AUDIT_PASSWORD" not in os.environ
+    ):
+
+        os.environ["TRMS_AUDIT_PASSWORD"] = getpass(
+            "Enter audit reader database password: "
+        )
+
+
     try:
         from django.core.management import execute_from_command_line
     except ImportError as exc:

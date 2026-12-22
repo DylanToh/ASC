@@ -103,6 +103,29 @@ DATABASES = {
     }
 }
 
+# Dedicated read-only audit connection
+AUDIT_DB_ALIAS = "audit_reader"
+
+
+if os.environ.get("TRMS_AUDIT_PASSWORD"):
+
+    DATABASES[AUDIT_DB_ALIAS] = {
+
+        **DATABASES["default"],
+
+        "USER": "trms_audit_reader",
+
+        "PASSWORD": os.environ["TRMS_AUDIT_PASSWORD"],
+
+        "OPTIONS": {
+            "options": (
+                "-c search_path=trms "
+                "-c default_transaction_read_only=on"
+            )
+        },
+
+    }
+
 # Custom user authentication model
 AUTH_USER_MODEL = "accounts.User"
 
