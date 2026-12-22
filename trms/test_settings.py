@@ -20,3 +20,9 @@ AUDIT_DB_ALIAS = "default"
 
 # Isolated password recovery tests
 TRMS_RESET_ORIGIN = "http://127.0.0.1:8000"
+
+
+# Allow isolated test requests over HTTP
+SECURE_SSL_REDIRECT = False
+
+SECURE_HSTS_SECONDS = 0

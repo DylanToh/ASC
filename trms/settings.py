@@ -58,14 +58,33 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+
+    # Custom browser security controls
+    'trms.security.browser_security',
+
+    # Django security middleware
     'django.middleware.security.SecurityMiddleware',
+
+    # Session management
     'django.contrib.sessions.middleware.SessionMiddleware',
+
     'django.middleware.common.CommonMiddleware',
+
+    # Cross-site request forgery protection
     'django.middleware.csrf.CsrfViewMiddleware',
+
+    # Authentication
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+
+    # TRMS session and authorization verification
     'accounts.views.portal_session',
+
+    # User notifications
     'django.contrib.messages.middleware.MessageMiddleware',
+
+    # Clickjacking protection
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+
 ]
 
 ROOT_URLCONF = 'trms.urls'
@@ -302,12 +321,37 @@ SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
 
 
+# =========================================
 # Browser security headers
+# =========================================
+
+# Prevent MIME-type sniffing
 SECURE_CONTENT_TYPE_NOSNIFF = True
 
+# Prevent clickjacking
 X_FRAME_OPTIONS = "DENY"
 
+# Preserve same-origin CSRF verification
 SECURE_REFERRER_POLICY = "same-origin"
+
+# Isolate browser windows
+SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin"
+
+
+# =========================================
+# HTTPS and transport security
+# =========================================
+
+# Require HTTPS outside local development
+SECURE_SSL_REDIRECT = not DEBUG
+
+# Initial production HSTS lifetime: one hour
+SECURE_HSTS_SECONDS = 0 if DEBUG else 3600
+
+# Enable only after deployment domain verification
+SECURE_HSTS_INCLUDE_SUBDOMAINS = False
+
+SECURE_HSTS_PRELOAD = False
 
 # Multi-factor authentication configuration
 
