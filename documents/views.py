@@ -112,6 +112,10 @@ def _attachment(actor, document, expected=None):
 @require_GET
 @transaction.atomic
 def evaluator_download(request, reference, document_id):
+        # Require an authenticated evaluation officer session
+    if request.session.get("staff_roles") != [Role.EVALUATOR]:
+
+        raise Http404
 
     try:
         evaluation = assigned_evaluation(

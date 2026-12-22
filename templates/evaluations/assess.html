@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}Evaluate submission{% endblock %}
+
+{% block content %}
+
+<section class="panel procurement tender">
+
+    <a href="{% url 'evaluation_queue' %}">
+        &larr; My evaluations
+    </a>
+
+    <h1>Evaluate submission</h1>
+
+    {% include "tenders/messages.html" %}
+
+    <!-- Submission information -->
+
+    <dl>
+
+        <dt>Tender</dt>
+        <dd>{{ bid.tender }}</dd>
+
+        <dt>Company</dt>
+        <dd>{{ bid.company.name }}</dd>
+
+        <dt>Application ID</dt>
+        <dd>{{ bid.reference }}</dd>
+
+    </dl>
+
+    <!-- Original tender requirements -->
+
+    <h2>Tender requirements</h2>
+
+    <p>
+        {{ bid.tender.description|linebreaksbr }}
+    </p>
+
+    <!-- Submitted proposal -->
+
+    <h2>Proposal</h2>
+
+    <p>
+        {{ bid.proposal|linebreaksbr }}
+    </p>
+
+    <strong class="quotation">
+        RM {{ bid.amount|floatformat:2 }}
+    </strong>
+
+    <!-- Verified documents -->
+
+    {% for v in files %}
+
+        <div class="entry">
+
+            <div>
+
+                <strong>
+                    {{ v.document.get_kind_display }}
+                </strong>
+
+                <small>
+
+                    {{ v.original_name }}
+
+                    &middot;
+
+                    Version {{ v.version }}
+
+                </small>
+
+            </div>
+
+            <a href="{% url 'evaluator_download' bid.reference v.document_id %}">
+                Download
+            </a>
+
+        </div>
+
+    {% endfor %}
+
+    <!-- Technical and financial scoring -->
+
+    <h2>Technical and financial evaluation</h2>
+
+    <p>
+        Enter whole numbers from 0 to 100.
+        Explain each score in your remarks.
+    </p>
+
+    <form method="post">
+
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+
+        {{ form.revision }}
+
+        {{ form.revision.errors }}
+
+        <div class="fields">
+
+            <div>
+
+                {{ form.technical.label_tag }}
+
+                {{ form.technical }}
+
+                {{ form.technical.errors }}
+
+            </div>
+
+            <div>
+
+                {{ form.financial.label_tag }}
+
+                {{ form.financial }}
+
+                {{ form.financial.errors }}
+
+            </div>
+
+            <div class="wide">
+
+                {{ form.remarks.label_tag }}
+
+                {{ form.remarks }}
+
+                {{ form.remarks.errors }}
+
+            </div>
+
+        </div>
+
+        <button
+            class="btn btn-outline-secondary my-3"
+            name="action"
+            value="save"
+        >
+            Save draft
+        </button>
+
+        <p>
+            Finalizing locks this evaluation
+            and sends it for approval.
+        </p>
+
+        <label>
+
+            {{ form.confirm }}
+
+            {{ form.confirm.label }}
+
+        </label>
+
+        {{ form.confirm.errors }}
+
+        <button
+            class="primary"
+            name="action"
+            value="finalize"
+        >
+            Finalize evaluation
+        </button>
+
+    </form>
+
+</section>
+
+{% endblock %}

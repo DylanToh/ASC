@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Tender evaluations{% endblock %}
+
+{% block content %}
+
+<section class="panel procurement tender">
+
+    <a href="{% url 'staff' %}">
+        &larr; Staff workspace
+    </a>
+
+    <h1>
+
+        {% if buying %}
+            Assign evaluators
+        {% else %}
+            My evaluations
+        {% endif %}
+
+    </h1>
+
+    {% include "tenders/messages.html" %}
+
+    <p>
+        Submissions appear after the tender closes.
+        All times are MYT.
+    </p>
+
+    {% for bid in rows %}
+
+        <article>
+
+            <strong>
+                {{ bid.tender }}
+            </strong>
+
+            <p>
+                {{ bid.company.name }}
+                &middot;
+                {{ bid.reference }}
+            </p>
+
+            <p>
+                Closed
+                {{ bid.tender.closes_at|date:"d M Y H:i" }}
+            </p>
+
+            {% if buying %}
+
+                <form
+                    method="post"
+                    action="{% url 'assign_evaluator' bid.reference %}"
+                >
+
+                    {% csrf_token %}
+
+                    <label class="flex-grow-1">
+
+                        Evaluation officer
+
+                        {{ assignment.officer }}
+
+                    </label>
+
+                    <button class="btn btn-success align-self-end">
+                        Assign evaluator
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <a href="{% url 'assess' bid.reference %}">
+                    Review submission &rarr;
+                </a>
+
+            {% endif %}
+
+        </article>
+
+    {% empty %}
+
+        <p>
+
+            {% if buying %}
+                No submissions awaiting assignment.
+            {% else %}
+                No open assignments.
+            {% endif %}
+
+        </p>
+
+    {% endfor %}
+
+</section>
+
+{% endblock %}

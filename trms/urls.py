@@ -20,6 +20,8 @@ from accounts.administration import administration
 
 from tenders import views as tv
 
+from evaluations import views as ev
+
 urlpatterns = [
 
     path("staff/", staff, name="staff"),
@@ -142,6 +144,27 @@ urlpatterns = [
         "companies/<int:pk>/bids/<uuid:ref>/",
         tv.bid_page,
         name="bid"
+    ),
+
+        # Evaluation assignment and dashboard
+    path(
+        "evaluations/",
+        ev.queue,
+        name="evaluation_queue"
+    ),
+
+    # Assign evaluation officer
+    path(
+        "evaluations/<uuid:reference>/assign/",
+        ev.assign,
+        name="assign_evaluator"
+    ),
+
+    # Technical and financial assessment
+    path(
+        "evaluations/<uuid:reference>/",
+        ev.assess,
+        name="assess"
     ),
 
 

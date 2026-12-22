@@ -46,6 +46,26 @@
 
     {% endif %}
 
+    {% if roles.0 == "Procurement Officer" and roles|length == 1 %}
+
+        <a
+            href="{% url 'evaluation_queue' %}"
+            class="primary d-block text-center text-white text-decoration-none mt-3"
+        >
+            Assign evaluators &rarr;
+        </a>
+
+    {% elif roles.0 == "Evaluation Officer" and roles|length == 1 %}
+
+        <a
+            href="{% url 'evaluation_queue' %}"
+            class="primary d-block text-center text-white text-decoration-none mt-3"
+        >
+            My evaluations &rarr;
+        </a>
+
+    {% endif %}
+
     {% if "System Administrator" in roles %}
 
     <a
