@@ -50,7 +50,7 @@
         <dd>{{ bid.reference }}</dd>
 
         <dt>Status</dt>
-        <dd>{{ bid.get_status_display }}</dd>
+        <dd><span class="status">{{ bid.get_status_display }}</span></dd>
 
         {% if bid.submitted_at %}
 

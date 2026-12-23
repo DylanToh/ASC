@@ -1,166 +1,62 @@
 {% extends "base.html" %}
-
 {% block title %}My account{% endblock %}
-
 {% block content %}
-
-<section class="panel">
-
+<section class="panel my-account">
     <h1>My account</h1>
-
     <p>{{ user.email }}</p>
-
-    <hr>
-
-    <h2 class="h5">
-        Company registrations
-    </h2>
-
+    <h2 id="registrations">Company registrations</h2>
     {% for company in companies %}
-
-        <article>
-
-            <h3 class="h5">
-                {{ company.name }}
-            </h3>
-
-            <p>
-                Registration status &middot;
-                <strong>
+        <article class="membership">
+            <div class="membership-head">
+                <svg class="icon" aria-hidden="true"><use href="#office"/></svg>
+                <div>
+                    <h3>{{ company.name }}</h3>
+                    <small>SSM {{ company.ssm_number }}</small>
+                </div>
+                <span class="status {% if company.status == 'rejected' %}inactive{% elif company.status != 'approved' %}waiting{% endif %}">
                     {{ company.get_status_display }}
-                </strong>
-            </p>
-
-                {% if company.status == "approved" %}
-                <p>
-
-                <a href="{% url 'workspace' company.pk %}">
-
-                    Open company dashboard &rarr;
-
-                </a>
-
-                </p>
-
-                <div class="alert alert-success">
-
-                    Your company registration has been approved.
-                    You may now participate in available tenders.
-
+                </span>
+            </div>
+            {% if company.status == "approved" %}
+                <div class="membership-links">
+                    <a class="launch" href="{% url 'workspace' company.pk %}">Open company dashboard &rarr;</a>
+                    <a href="{% url 'tender_board' company.pk %}">Browse tenders &rarr;</a>
                 </div>
-
             {% elif company.status == "rejected" %}
-
                 <div class="alert alert-danger">
-
                     Your company registration has been rejected.
-
                     {% with review=company.reviews.last %}
-
-                        <p class="mb-0 mt-2">
-
-                            <strong>Reason</strong>
-
-                            <br>
-
-                            {{ review.remarks }}
-
-                        </p>
-
+                        <p><strong>Reason</strong><br>{{ review.remarks }}</p>
                     {% endwith %}
-
                 </div>
-
             {% else %}
-
-                <div class="alert alert-warning">
-
-                    Your registration is awaiting
-                    Procurement Officer review.
-
-                </div>
-
+                <div class="alert alert-warning">Your registration is awaiting Procurement Officer review.</div>
             {% endif %}
-
-
             {% for doc in company.documents.all %}
-
                 {% with v=doc.versions.last %}
-
-                    <p>
-
-                        {{ doc.get_kind_display }}
-
-                        &middot;
-
-                        {{ v.get_status_display }}
-
+                    <p class="member-file">
+                        <span>{{ doc.get_kind_display }} &middot; {{ v.get_status_display }}</span>
                         {% if v.status == "clean" and company.status != "rejected" %}
-
-                            <a href="{% url 'download_document' doc.pk %}">
-                                Download
-                            </a>
-
+                            <a href="{% url 'download_document' doc.pk %}" aria-label="Download {{ doc.get_kind_display }}">Download</a>
                         {% endif %}
-
                     </p>
-
                 {% endwith %}
-
             {% endfor %}
-
         </article>
-
     {% empty %}
-
-        <p>
-            No company registrations are linked
-            to this account.
-        </p>
-
+        <p>No company registrations are linked to this account.</p>
     {% endfor %}
-
-        <hr>
-
-<h2 class="h5">
-    Join another company
-</h2>
-
-{% for message in messages %}
-
-    <div class="alert alert-info" role="status">
-
-        {{ message }}
-
-    </div>
-
-{% endfor %}
-
-<form method="post" action="{% url 'apply' %}">
-
-    {% csrf_token %}
-
-    <label for="ssm">
-        Company SSM registration number
-    </label>
-
-    <input
-        class="form-control"
-        id="ssm"
-        name="ssm"
-        maxlength="32"
-        required
-    >
-
-    <button class="primary">
-
-        Request representative access
-
-    </button>
-
-</form>
-
-
+    <h2 id="join">Join another company</h2>
+    {% for message in messages %}
+        <div class="alert alert-info" role="status">{{ message }}</div>
+    {% endfor %}
+    <form method="post" action="{% url 'apply' %}">
+        {% csrf_token %}
+        <div>
+            <label for="ssm">Company SSM registration number</label>
+            <input class="form-control" id="ssm" name="ssm" maxlength="32" required>
+        </div>
+        <button class="primary">Request representative access</button>
+    </form>
 </section>
-
 {% endblock %}

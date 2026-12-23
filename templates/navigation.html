@@ -1,0 +1,41 @@
+<aside class="rail">
+    <div class="identity">
+        <span class="avatar" aria-hidden="true">{{ user.email|first|upper }}</span>
+        <div><strong title="{{ user.email }}">{{ user.email }}</strong><small>{% if nav_roles %}{{ nav_roles|join:", " }}{% else %}Company Representative{% endif %}</small></div>
+    </div>
+    <button type="button" class="menu" aria-controls="destinations" aria-expanded="false" hidden>
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        Menu
+        <span></span>
+    </button>
+    <nav id="destinations" aria-label="Workspace">
+        {% if nav_roles %}
+            {% include "nav-link.html" with name="staff" label="Workspace" icon="overview" %}
+            {% if nav_roles|length == 1 %}
+                {% if nav_roles.0 == "System Administrator" %}
+                    {% include "nav-link.html" with name="administration" label="Administration" icon="staff" %}
+                    {% include "nav-link.html" with name="audit_dashboard" label="Audit log" icon="activity" %}
+                {% elif nav_roles.0 == "Procurement Officer" %}
+                    {% include "nav-link.html" with name="procurement" label="Registrations" icon="office" %}
+                    {% include "nav-link.html" with name="access_reviews" label="Representatives" icon="staff" %}
+                    {% include "nav-link.html" with name="manage_tenders" label="Tenders" icon="docs" %}
+                    {% include "nav-link.html" with name="evaluation_queue" label="Evaluations" icon="review" %}
+                    {% include "nav-link.html" with name="approval_queue" label="Approvals" icon="shield" %}
+                {% elif nav_roles.0 == "Evaluation Officer" %}
+                    {% include "nav-link.html" with name="evaluation_queue" label="My evaluations" icon="review" %}
+                {% elif nav_roles.0 == "Approval Committee" %}
+                    {% include "nav-link.html" with name="approval_queue" label="My approvals" icon="shield" %}
+                {% endif %}
+            {% endif %}
+        {% else %}
+            {% include "nav-link.html" with name="account" label="My account" icon="overview" %}
+            {% if route == "account" %}
+                <a href="#join"><svg class="icon" aria-hidden="true"><use href="#office"/></svg>Join a company</a>
+            {% elif company.pk and route == "workspace" or company.pk and route == "tender_board" %}
+                {% include "company-links.html" with identifier=company.pk %}
+            {% elif route == "bid" %}
+                {% include "company-links.html" with identifier=bid.company_id %}
+            {% endif %}
+        {% endif %}
+    </nav>
+</aside>

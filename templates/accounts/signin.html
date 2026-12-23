@@ -1,0 +1,70 @@
+<div class="split">
+    <section class="scene" aria-label="TRMS">
+        <div class="scene-copy">
+            <p class="eyebrow">Procurement portal</p>
+            <h1>Tender Registration<br><span>&amp; Management System</span></h1>
+            <p class="lede">{% if internal %}Review registrations, manage tenders and track approval decisions in one place.{% else %}Manage your company profile, submit proposals and track tender decisions in one place.{% endif %}</p>
+        </div>
+        <div class="skyline" aria-hidden="true"></div>
+        <span class="location"><svg class="icon" aria-hidden="true"><use href="#pin"/></svg>Kuala Lumpur, Malaysia</span>
+    </section>
+
+    <section class="signin" aria-labelledby="welcome">
+        <div class="access">
+            <h2 id="welcome">{% if internal %}Staff sign in{% else %}Welcome back{% endif %}</h2>
+            <p class="subtitle">{% if internal %}Use your work email and authenticator code.{% else %}Sign in to your company account to continue.{% endif %}</p>
+            <nav class="portals" aria-label="Sign-in portal">
+                <a href="{% url 'login' %}" {% if not internal %}aria-current="page"{% endif %}>
+                    <svg class="icon" aria-hidden="true"><use href="#office"/></svg>Company
+                </a>
+                <a href="{% url 'staff' %}" {% if internal %}aria-current="page"{% endif %}>
+                    <svg class="icon" aria-hidden="true"><use href="#staff"/></svg>Staff
+                </a>
+            </nav>
+            {% for message in messages %}
+                <p role="status" class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</p>
+            {% endfor %}
+            {% if limited %}
+                <p class="alert alert-warning" role="alert">Too many attempts. Wait one minute and reload the page.</p>
+            {% else %}
+                <form method="post" action="{% if internal %}{% url 'staff' %}{% else %}{% url 'login' %}{% endif %}">
+                    {% csrf_token %}
+                    {% if failed or form.errors %}
+                        <p class="alert alert-danger" role="alert">Sign-in failed. {% if internal %}Check your credentials and current code.{% else %}Check your email and password.{% endif %}</p>
+                    {% endif %}
+                    <label for="email">{% if internal %}Work email{% else %}Email address{% endif %}</label>
+                    <div class="control">
+                        <svg class="icon" aria-hidden="true"><use href="#mail"/></svg>
+                        <input id="email" type="email" name="{% if internal %}email{% else %}username{% endif %}"
+                               autocomplete="username" placeholder="name@company.com"
+                               {% if not internal %}value="{{ form.username.value|default:'' }}"{% endif %} required>
+                    </div>
+                    <div class="label-row">
+                        <label for="password">Password</label>
+                        <a href="{% url 'reset_request' %}">Forgot password?</a>
+                    </div>
+                    <div class="control">
+                        <svg class="icon" aria-hidden="true"><use href="#lock"/></svg>
+                        <input id="password" type="password" name="password" autocomplete="current-password"
+                               placeholder="Enter your password" required>
+                    </div>
+                    {% if internal %}
+                        <label for="code">Authenticator code</label>
+                        <div class="control">
+                            <svg class="icon" aria-hidden="true"><use href="#shield"/></svg>
+                            <input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code"
+                                   placeholder="Enter six-digit code" pattern="[0-9]{6}" maxlength="6" required>
+                        </div>
+                    {% endif %}
+                    <button class="primary" type="submit">
+                        {% if internal %}Verify and sign in{% else %}Sign in{% endif %}
+                        <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+                    </button>
+                </form>
+            {% endif %}
+            {% if not internal %}
+                <p class="join">New to TRMS? <a href="{% url 'register' %}">Register a company</a></p>
+            {% endif %}
+        </div>
+    </section>
+</div>

@@ -1,211 +1,40 @@
 {% extends "base.html" %}
-
 {% block title %}Staff portal{% endblock %}
-
+{% block layout %}{% if roles %}workspace{% else %}auth{% endif %}{% endblock %}
 {% block content %}
-
-<section class="panel">
-
-    {% if roles %}
-
-        <h1>Staff workspace</h1>
-
-        <p>{{ user.email }}</p>
-
-        <article>
-
-            <h2 class="h5">
-                Access verified
-            </h2>
-
-            <p>
-                {{ roles|join:", " }}
-            </p>
-
-            <p>
-                Password and authenticator verified.
-            </p>
-
-        </article>
-
-    {% if "Procurement Officer" in roles %}
-
-        <a
-            href="{% url 'procurement' %}"
-            class="primary d-block text-center text-white text-decoration-none mt-4"
-        >
-            Review company registrations &rarr;
-        </a>
-        
-        <a
-            href="{% url 'manage_tenders' %}"
-            class="primary d-block text-center text-white text-decoration-none mt-3"
-        >
-            Manage tenders &rarr;
-        </a>
-
-    {% endif %}
-
-    {% if roles.0 == "Procurement Officer" and roles|length == 1 %}
-
-        <a
-            href="{% url 'evaluation_queue' %}"
-            class="primary d-block text-center text-white text-decoration-none mt-3"
-        >
-            Assign evaluators &rarr;
-        </a>
-
-    {% elif roles.0 == "Evaluation Officer" and roles|length == 1 %}
-
-        <a
-            href="{% url 'evaluation_queue' %}"
-            class="primary d-block text-center text-white text-decoration-none mt-3"
-        >
-            My evaluations &rarr;
-        </a>
-
-    {% endif %}
-
-    {% if roles|length == 1 %}
-
-        {% if roles.0 == "Procurement Officer" or roles.0 == "Approval Committee" %}
-
-            <a
-                href="{% url 'approval_queue' %}"
-                class="primary d-block text-center text-white text-decoration-none mt-3"
-            >
-
-                {% if roles.0 == "Procurement Officer" %}
-
-                    Assign approval panels
-
-                {% else %}
-
-                    My approvals
-
-                {% endif %}
-
-                &rarr;
-
-            </a>
-
-        {% endif %}
-
-    {% endif %}
-
-
-    {% if "System Administrator" in roles %}
-
-    <a
-        href="{% url 'administration' %}"
-        class="primary d-block text-center text-white text-decoration-none mt-4"
-    >
-        System administration &rarr;
-    </a>
-
-{% endif %}
-
-    {% else %}
-
-        <h1>Staff sign in</h1>
-
-        <p>
-            Use your internal account and
-            authenticator app.
-        </p>
-
-        {% if limited %}
-
-            <p class="alert alert-warning" role="alert">
-                Too many attempts.
-                Wait one minute and reload.
-            </p>
-
-        {% else %}
-
-            {% if failed %}
-
-                <p class="alert alert-danger" role="alert">
-                    Sign-in failed. Check your credentials
-                    and current code.
-                </p>
-
+{% if roles %}
+    <section class="panel workspace-home">
+        <div class="welcome">
+            <p class="eyebrow">{{ roles|join:", " }}</p>
+            <h1>Staff workspace</h1>
+            <p>{{ user.email }}</p>
+            <span class="verified"><svg class="icon" aria-hidden="true"><use href="#shield"/></svg>Access verified</span>
+        </div>
+        <h2>Quick access</h2>
+        <div class="actions">
+            {% if "Procurement Officer" in roles %}
+                {% include "action.html" with url_name="procurement" icon="office" title="Review company registrations" hint="Check company details and supporting documents." %}
+                {% include "action.html" with url_name="manage_tenders" icon="docs" title="Manage tenders" hint="Create, publish or cancel tenders." %}
             {% endif %}
-
-            <form method="post">
-
-                {% csrf_token %}
-
-                <label for="email">
-                    Work email
-                </label>
-
-                <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    class="form-control"
-                    autocomplete="username"
-                    required
-                >
-
-                <label for="password">
-                    Password
-                </label>
-
-                <input
-                    id="password"
-                    name="password"
-                    type="password"
-                    class="form-control"
-                    autocomplete="current-password"
-                    required
-                >
-
-                <label for="code">
-                    Authenticator code
-                </label>
-
-                <input
-                    id="code"
-                    name="code"
-                    type="text"
-                    class="form-control"
-                    inputmode="numeric"
-                    autocomplete="one-time-code"
-                    placeholder="Enter six-digit code"
-                    pattern="[0-9]{6}"
-                    maxlength="6"
-                    required
-                >
-
-                <button class="primary" type="submit">
-                    Verify and sign in &rarr;
-                </button>
-
-            </form>
-
-        {% endif %}
-
-        <p class="register-link">
-
-            <a href="{% url 'reset_request' %}">
-                Forgot your password?
-            </a>
-
-        </p>
-
-
-        <p class="register-link">
-
-            <a href="{% url 'login' %}">
-                Company sign in
-            </a>
-
-        </p>
-
-    {% endif %}
-
-</section>
-
+            {% if roles|length == 1 %}
+                {% if roles.0 == "Procurement Officer" %}
+                    {% include "action.html" with url_name="evaluation_queue" icon="review" title="Assign evaluators" hint="Choose an officer for each submission." %}
+                    {% include "action.html" with url_name="approval_queue" icon="staff" title="Assign approval panels" hint="Choose the committee for each evaluation." %}
+                {% elif roles.0 == "Evaluation Officer" %}
+                    {% include "action.html" with url_name="evaluation_queue" icon="review" title="My evaluations" hint="Review proposals and record your scores." %}
+                {% elif roles.0 == "Approval Committee" %}
+                    {% include "action.html" with url_name="approval_queue" icon="shield" title="My approvals" hint="Review evaluations awaiting your decision." %}
+                {% endif %}
+            {% endif %}
+            {% if "System Administrator" in roles %}
+                {% include "action.html" with url_name="administration" icon="staff" title="System administration" hint="Manage accounts, access requests and tender categories." %}
+                {% if roles|length == 1 %}
+                    {% include "action.html" with url_name="audit_dashboard" icon="activity" title="Audit and notifications" hint="Check activity history and email delivery." %}
+                {% endif %}
+            {% endif %}
+        </div>
+    </section>
+{% else %}
+    {% include "accounts/signin.html" with internal=True %}
+{% endif %}
 {% endblock %}

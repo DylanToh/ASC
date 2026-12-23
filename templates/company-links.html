@@ -1,0 +1,6 @@
+<a href="{% url 'workspace' identifier %}" {% if route == 'workspace' %}aria-current="page"{% endif %}>
+    <svg class="icon" aria-hidden="true"><use href="#office"/></svg>Company dashboard
+</a>
+<a href="{% url 'tender_board' identifier %}" {% if route == 'tender_board' %}aria-current="page"{% endif %}>
+    <svg class="icon" aria-hidden="true"><use href="#docs"/></svg>Tender opportunities
+</a>

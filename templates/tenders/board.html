@@ -16,7 +16,14 @@
 
     {% include "tenders/messages.html" %}
 
-    <h2>Open tenders</h2>
+    <nav class="jump" aria-label="Tenders">
+        <a href="#open">Open tenders</a>
+        <a href="#applications">My applications</a>
+    </nav>
+
+    <h2 id="open">Open tenders</h2>
+    <div data-list="tenders">
+        {% if rows %}{% include "filter.html" with label="Filter tenders by title, category or reference" %}{% endif %}
 
     {% for t in rows %}
 
@@ -65,7 +72,8 @@
 
     {% endfor %}
 
-    <h2>My applications</h2>
+    </div>
+    <h2 id="applications">My applications</h2>
 
     {% for b in bids %}
 

@@ -12,27 +12,6 @@
 
     <h1>System administration</h1>
 
-        <div class="entry">
-
-        <div>
-
-            <strong>
-                Audit and notifications
-            </strong>
-
-            <small>
-                Review system activity and
-                notification delivery records.
-            </small>
-
-        </div>
-
-        <a href="{% url 'audit_dashboard' %}">
-            View records &rarr;
-        </a>
-
-    </div>
-
     <p>Signed in as {{ user.email }}</p>
 
     {% for message in messages %}
@@ -78,7 +57,37 @@
 
     <!-- User directory -->
 
-    <h2>Account directory</h2>
+    <div class="entry">
+
+        <div>
+
+            <strong>
+                Audit and notifications
+            </strong>
+
+            <small>
+                Review system activity and
+                notification delivery records.
+            </small>
+
+        </div>
+
+        <a href="{% url 'audit_dashboard' %}">
+            View records &rarr;
+        </a>
+
+    </div>
+
+    <nav class="jump" aria-label="Administration">
+        <a href="#directory">Account directory</a>
+        <a href="#change">Request an access change</a>
+        <a href="#pending">Pending decisions</a>
+        <a href="#categories">Tender categories</a>
+    </nav>
+
+    <h2 id="directory">Account directory</h2>
+    <div data-list="accounts">
+        {% include "filter.html" with label="Filter accounts on this page" %}
 
     {% for account in page %}
 
@@ -110,6 +119,7 @@
 
     {% endfor %}
 
+    </div>
     {% if page.has_other_pages %}
 
         <nav class="entry">
@@ -139,7 +149,7 @@
 
     <!-- Access change form -->
 
-    <h2>Request an access change</h2>
+    <h2 id="change">Request an access change</h2>
 
     <p>
         For account status changes, select the current role.
@@ -178,7 +188,7 @@
 
     <!-- Pending access changes -->
 
-    <h2>Pending decisions</h2>
+    <h2 id="pending">Pending decisions</h2>
 
     {% for item in pending %}
 
@@ -264,7 +274,7 @@
 
     <!-- Tender category management -->
 
-    <h2>Tender categories</h2>
+    <h2 id="categories">Tender categories</h2>
 
     <form method="post" class="entry">
 

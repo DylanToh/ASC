@@ -1,77 +1,54 @@
 {% load static %}
-
-<!DOCTYPE html>
-<html lang="en">
-
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
 <head>
-
-    <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1">
-
-    <title>
-        {% block title %}Sign in{% endblock %} | TRMS
-    </title>
-
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
-        rel="stylesheet"
-        integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX"
-        crossorigin="anonymous"
-    >
-
-    <link rel="stylesheet"
-          href="{% static 'accounts/portal.css' %}">
-
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark light">
+    <title>{% block title %}Sign in{% endblock %} | TRMS</title>
+    <script src="{% static 'accounts/portal.js' %}"></script>
+    <link rel="icon" href="{% static 'accounts/mark.svg' %}" type="image/svg+xml">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+          rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX"
+          crossorigin="anonymous">
+    <link rel="stylesheet" href="{% static 'accounts/portal.css' %}">
 </head>
-
-<body>
-
+<body class="{% block layout %}{% if user.is_authenticated %}workspace{% else %}public{% endif %}{% endblock %}">
+    {% include "icons.html" %}
+    <a class="skip" href="#main">Skip to main content</a>
+    {% with route=request.resolver_match.url_name nav_roles=request.session.staff_roles %}
     <header class="top">
-
-        <a class="brand" href="{% url 'login' %}">
-
-            <span aria-hidden="true">◆</span>
+        <a class="brand" href="{% if nav_roles %}{% url 'staff' %}{% elif user.is_authenticated %}{% url 'account' %}{% else %}{% url 'login' %}{% endif %}">
+            <img src="{% static 'accounts/mark.svg' %}" width="37" height="37" alt="">
             TRMS
-
         </a>
-
         {% if user.is_authenticated %}
-
-            <form method="post" action="{% url 'logout' %}">
-
-                {% csrf_token %}
-
-                <button class="btn btn-outline-light">
-                    Sign out
-                </button>
-
-            </form>
-
-        {% else %}
-
-        {% if request.resolver_match.url_name == "staff" %}
-
-            <span>Internal staff portal</span>
-
-        {% else %}
-
-            <span>Company portal</span>
-
+            <span class="portal-name">{% if nav_roles %}Staff portal{% else %}Company portal{% endif %}</span>
         {% endif %}
-
-        {% endif %}
-
+        <div class="tools">
+            <button class="theme" type="button" role="switch" aria-label="Dark mode"
+                    aria-checked="true" title="Switch to light mode" hidden>
+                <svg class="icon sun" aria-hidden="true"><use href="#sun"/></svg>
+                <svg class="icon moon" aria-hidden="true"><use href="#moon"/></svg>
+            </button>
+            {% if user.is_authenticated %}
+                <form action="{% url 'logout' %}" method="post">
+                    {% csrf_token %}
+                    <button class="sign-out" type="submit" aria-label="Sign out">
+                        <svg class="icon" aria-hidden="true"><use href="#exit"/></svg><span>Sign out</span>
+                    </button>
+                </form>
+            {% endif %}
+        </div>
     </header>
-
-    <main>
-
-        {% block content %}
-        {% endblock %}
-
+    {% if user.is_authenticated %}
+    <div class="shell">
+        {% include "navigation.html" %}
+    {% endif %}
+    <main id="main" tabindex="-1">
+        {% block content %}{% endblock %}
     </main>
-
+    {% if user.is_authenticated %}</div>{% endif %}
+    {% endwith %}
 </body>
-
 </html>
